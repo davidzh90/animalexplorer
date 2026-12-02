@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animal Explorers</title>
+<style>
+/* VOICE: friendly explorer's field guide for 8–9 year olds; clear, warm, never babyish.
+   IDEA: a field guide with three "doors" into three worlds — each biome has its own colours.
+   PICTURE: hand-drawn SVG landscapes (savanna sunset, arctic aurora, rainforest canopy).
+   COLOUR and TYPE: savanna gold, arctic blue, rainforest green on white; Fredoka titles, Atkinson Hyperlegible body.
+   LAYOUT: sticky nav, big scene banners, animal cards in a grid, one calm reading column for each animal. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fffdf8,#121a20);--ink:light-dark(#1d2a33,#eef3f5);--soft:light-dark(#5a6a74,#a9b8c0);
+ --card:light-dark(#ffffff,#1b262e);--line:light-dark(#e6e1d6,#2c3a44);
+ --sav:#e39b2d;--sav-l:light-dark(#fdf0d8,#3a2c14);--arc:#2f86c0;--arc-l:light-dark(#e1f1fb,#152c3c);
+ --rain:#1d8a4f;--rain-l:light-dark(#e0f4e8,#14301f);--mark:light-dark(#ffe27a,#6b5310);
+ --accent:#e0533b;--acc:var(--ink);--acc-l:var(--card)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Verdana,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.btn,.chip,nav a{font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h3{font-size:21px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 14px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(24px,4vw,56px) 0}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:10px}
+.logo{font-weight:700;font-size:24px;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo svg{width:34px;height:34px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{text-decoration:none;font-weight:600;font-size:17px;padding:8px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--line)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sav{--acc:var(--sav);--acc-l:var(--sav-l)}.arc{--acc:var(--arc);--acc-l:var(--arc-l)}.rain{--acc:var(--rain);--acc-l:var(--rain-l)}
+.scene{display:block;width:100%;height:auto;border-radius:22px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.door{text-decoration:none;background:var(--acc-l);border-radius:26px;padding:10px 10px 18px;border:3px solid transparent;transition:transform .2s,border-color .2s}
+.door:hover{border-color:var(--acc);transform:translateY(-4px)}
+.door h2{margin:14px 8px 4px;color:var(--ink)}.door p{margin:0 8px;color:var(--soft);font-size:16px}
+.lead{font-size:20px;max-width:62ch}
+.search{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.search label{font-weight:700}
+input,select,textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px}
+.search input{flex:1 1 260px;max-width:420px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:18px}
+.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc)}
+.pic{width:84px;height:84px;border-radius:50%;background:var(--acc-l);display:grid;place-items:center;font-size:50px;line-height:1}
+.card h3{margin-top:6px}.card p{margin:0;color:var(--soft);font-size:16px;line-height:1.4}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--acc-l);color:var(--ink);border:1.5px solid var(--acc);width:fit-content}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.fact{background:var(--acc-l);border-radius:16px;padding:12px 14px}
+.fact b{display:block;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-size:15px;color:var(--soft);font-weight:600}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.ahead{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ahead .pic{width:120px;height:120px;font-size:74px;flex:none;border:4px solid var(--acc)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none;color:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:24px}
+.big-q{border-left:8px solid var(--acc);padding-left:18px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+.btn{font:600 17px/1 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.explain p{font-size:19px;max-width:64ch}
+.explain.hl .cw{background:var(--mark);border-radius:6px;padding:0 3px;font-weight:700}
+.adapt{display:grid;gap:12px;margin-top:10px}
+.adapt div{background:var(--acc-l);border-radius:16px;padding:12px 16px}
+.adapt h3{font-size:18px}.adapt p{margin:0;font-size:17px}
+.wow{background:var(--acc);color:#fff;border-radius:20px;padding:18px 20px;margin-top:18px}
+.wow h3{color:#fff}.wow p{margin:0}
+.warn{border:2px dashed var(--accent);border-radius:16px;padding:12px 16px;margin-top:16px;font-size:17px}
+dl.qf{margin:0;display:grid;gap:10px}
+dl.qf div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border-bottom:1.5px solid var(--line);padding-bottom:8px}
+dl.qf dt{font-weight:700;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:var(--soft)}dl.qf dd{margin:0}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px}
+.pn a{text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{background:var(--mark);padding:6px 12px;border-radius:999px;font-weight:600;font-size:16px}
+.check li{margin-bottom:8px}
+.plan label{display:block;font-weight:700;margin:16px 0 6px;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-size:18px}
+.plan textarea{width:100%;min-height:96px;line-height:1.5;resize:vertical}
+.plan select{width:100%;max-width:420px}
+.hint{font-size:15px;color:var(--soft);margin:4px 0 0}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.gl div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.gl p{margin:0;font-size:17px}
+.empty{padding:20px;border:2px dashed var(--line);border-radius:18px;color:var(--soft)}
+.status{font-weight:700;color:var(--rain);min-height:1.6em}
+footer{border-top:2px solid var(--line);color:var(--soft);font-size:15px;padding:22px 0 34px}
+@media (max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.doors{grid-template-columns:minmax(0,1fr)}nav a{padding:8px 10px;font-size:16px}body{font-size:17px}.explain p{font-size:18px}dl.qf div{grid-template-columns:minmax(0,1fr);gap:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:18px}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.sec h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.sec p{margin:0 0 10px;font-size:17px}.sec p:last-of-type{margin-bottom:0}
+.sec ul{margin:0;padding-left:20px}.sec li{margin-bottom:8px;font-size:17px}
+.add{font:600 15px/1 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;min-height:40px;padding:8px 14px;border-radius:999px;border:2px dashed var(--acc);background:transparent;color:var(--ink);cursor:pointer;margin-top:12px}
+.add.done{border-style:solid;background:var(--acc-l)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.jump button{font:600 16px/1 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.jump button:hover{border-color:var(--acc)}
+.tip{background:var(--mark);border-radius:16px;padding:12px 16px;margin-top:18px;font-size:17px}
+.stat{display:inline-block;padding:1px 10px;border-radius:999px;font-weight:700;font-size:15px;border:2px solid currentColor}
+.s-safe{color:light-dark(#16753f,#7fe0a5)}.s-near{color:light-dark(#8a6500,#f2cf6b)}.s-risk{color:light-dark(#b45309,#ffb066)}.s-end{color:light-dark(#c2410c,#ff9b73)}.s-crit{color:light-dark(#b91c1c,#ff8a8a)}
+.count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;margin-left:6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:18px}
+.filters select{min-width:180px}
+.notes{display:grid;gap:10px;margin-top:12px;max-height:560px;overflow:auto;padding-right:4px}
+.note{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px}
+.note b{font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-weight:600}.note small{color:var(--soft);display:block}
+.note button{font:600 14px/1 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;background:none;border:0;color:var(--accent);cursor:pointer;min-height:36px;padding:4px 0}
+.layers{display:grid;gap:10px;margin-top:10px}
+.layers div{border-left:6px solid var(--acc);padding:4px 0 4px 12px}
+.adg{margin-top:22px;font-size:22px}.adg span{display:block;font:400 16px/1.4 Verdana,"Segoe UI",system-ui,sans-serif;color:var(--soft)}
+.adapt div .add{margin-top:8px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <a class="logo" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#e39b2d"/><path d="M2 20a18 18 0 0 0 36 0z" fill="#1d8a4f"/><path d="M7 9a18 18 0 0 1 26 0z" fill="#2f86c0"/><circle cx="16" cy="18" r="6" fill="none" stroke="#1d2a33" stroke-width="3"/><path d="M20 22l7 7" stroke="#1d2a33" stroke-width="4" stroke-linecap="round"/></svg>Animal Explorers</a>
+ <nav aria-label="Main">
+  <a href="#home">Home</a><a href="#savanna">Savanna</a><a href="#arctic">Arctic</a><a href="#rainforest">Rainforest</a><a href="#writing">Writing helper</a><a href="#word-bank">Word bank</a>
+ </nav>
+</div></header>
+<main id="app" tabindex="-1"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer><div class="wrap">Animal Explorers is a research website for Year 4 explanation texts. Facts are rounded to make them easy to read — sizes and ages are for adults in the wild.</div></footer>
+<script>
+{
+const A=[];
+A.push(
+{id:"elephant",b:"savanna",e:"🐘",n:"African elephant",t:"Herbivore",st:"Endangered",where:"Grasslands and woodlands of Africa",food:"Grass, leaves, bark, fruit and roots",size:"Up to 4 m tall and 6,000 kg",life:"About 60–70 years",
+q:"Why do African elephants have such big ears?",
+x:["The savanna is very hot, so elephants need a way to cool down. Elephants cannot sweat like we do. Instead, they use their huge ears.","Their ears are thin and full of blood vessels. When an elephant flaps its ears, air moves over the blood vessels. This cools the blood, which then flows back around the body. As a result, the whole elephant feels cooler.","This is why African elephants have much bigger ears than Asian elephants, which live in shadier forests."],
+look:"The African savanna elephant is the largest land animal on Earth. It has thick, wrinkly grey skin, a long trunk, two ivory tusks and huge ears shaped a bit like the map of Africa. Its legs are like thick pillars that hold up its heavy body.",
+home:"Elephants live in grasslands, woodlands and near rivers across Africa, south of the Sahara Desert. They walk long distances to find food and water, and they need to drink every day. In the dry season, they dig in dry riverbeds with their feet, trunks and tusks to find water under the ground.",
+eat:"Elephants are herbivores. They eat grass, leaves, twigs, bark, fruit and roots. Because plants do not give much energy, elephants spend up to 16 hours a day eating. They use their trunks to pull up grass and pick leaves, and they push over small trees to reach the tops.",
+fam:"Elephants live in family groups called herds, led by the oldest female, called the matriarch. A baby elephant, called a calf, grows inside its mother for about 22 months — longer than any other land animal. A newborn calf weighs about 100 kg. All the females in the herd help to look after the calves. Adult males usually leave the herd and live alone or in small groups.",
+danger:"Adult elephants are so big that few animals attack them, but lions sometimes hunt calves. The biggest danger is people. Some people illegally kill elephants for their ivory tusks. This is called poaching. Elephants are also losing their land as towns and farms grow.",
+ad:[["Trunk","A trunk is a long nose and top lip joined together. It has about 40,000 muscles, so an elephant can pick up a peanut or pull down a branch."],["Tusks","Tusks are very long teeth. Elephants use them to dig for water and to strip bark off trees."],["Wrinkly skin","Wrinkles trap water and mud, which keeps the elephant cool and protects its skin from the sun."],["Padded feet","Soft, padded feet spread out the elephant's weight and let it walk almost silently. Elephants can even feel rumbles in the ground through their feet."]],
+facts:["An elephant can eat about 150 kg of food in one day. That is like eating 1,500 apples!","Elephants ‘talk’ with deep rumbles. Some are so low that people cannot hear them, but other elephants can hear them kilometres away.","Elephants can use their trunks like snorkels when they swim across deep rivers."],
+qs:["How does an elephant use its trunk?","Why do elephants live in herds?","Why are elephants in danger?"]},
+
+{id:"lion",b:"savanna",e:"🦁",n:"Lion",t:"Carnivore",st:"At risk",where:"Grasslands of Africa (and one forest in India)",food:"Zebras, wildebeest, buffalo and antelopes",size:"About 1.2 m tall; males up to 190 kg",life:"About 10–14 years",
+q:"How do lions work together to catch food?",
+x:["Lions live in groups called prides. A pride is usually a few males, lots of females and their cubs.","The females do most of the hunting. First, the lionesses quietly spread out around a herd. Next, they creep closer, keeping low in the long grass. Their sandy-coloured fur blends in with the dry grass, so the prey does not see them coming. Then, one lioness chases the animals towards the others, who are hiding and ready to pounce.","Working as a team means lions can catch large animals, such as buffalo, that would be too big for one lion. As a result, the whole pride gets fed."],
+look:"Lions are large cats with sandy, golden fur and a tuft of dark fur at the end of their tails. Adult males have a thick mane of hair around their head and neck. Females are smaller and do not have a mane.",
+home:"Most wild lions live on the grasslands and open woodlands of Africa, south of the Sahara Desert. A small number live in the Gir Forest in India. Each pride has its own area, called a territory, which it guards from other lions.",
+eat:"Lions are carnivores. They mostly hunt large animals such as zebras, wildebeest, antelopes and buffalo. They also steal food from other predators, such as hyenas. After a big meal, a lion may not need to eat again for several days.",
+fam:"A pride is usually made of related females, their cubs and a few adult males. Cubs are born with spotty fur, which helps them hide. Mothers in a pride often have their cubs at about the same time, so the cubs grow up together and the females may feed each other's cubs. Young males leave the pride when they are about two or three years old.",
+danger:"Adult lions have no natural predators, but cubs can be killed by hyenas, leopards or other lions. The biggest danger is people. Lions are losing their habitat, and some are killed by farmers who are protecting their cattle. There are far fewer wild lions today than there were 100 years ago.",
+ad:[["Loud roar","A lion's roar can be heard 8 km away. This warns other lions to stay out of its territory."],["Lots of rest","Lions rest for up to 20 hours a day, so they save energy for hunting."],["Mane","A male lion's mane makes him look bigger and helps to protect his neck in fights."],["Hidden claws","Lions can pull their claws back into their paws when they walk, which keeps them sharp for hunting."]],
+facts:["Lions are the only big cats that live in groups.","Lions mostly hunt at night or at dawn and dusk, when it is cooler and darker.","A lion can eat about 40 kg of meat in one meal."],
+qs:["Why do male lions have manes?","How do lions protect their territory?","Why do lions sleep so much?"]},
+
+{id:"giraffe",b:"savanna",e:"🦒",n:"Giraffe",t:"Herbivore",st:"At risk",where:"Savannas and open woodlands of Africa",food:"Leaves, especially from acacia trees",size:"Up to 5.5 m tall — the tallest animal",life:"About 25 years",
+q:"Why do giraffes have such long necks?",
+x:["Giraffes have long necks so that they can reach leaves high up in the trees. Most other plant-eating animals on the savanna cannot reach these leaves. This means giraffes have food that nobody else can get.","Male giraffes also use their necks to fight. They swing their heavy heads at each other, which is called ‘necking’. The giraffe with the strongest neck usually wins.","Amazingly, a giraffe's neck has only seven bones — the same number as your neck! Each bone is just much, much longer."],
+look:"Giraffes have very long necks and legs. Their coat is covered in brown patches separated by pale lines, and every giraffe's pattern is different. On top of their heads are two bony bumps called ossicones, which are covered in skin and hair.",
+home:"Giraffes live on savannas and in open woodlands in Africa, where there are plenty of tall trees. Because they are so tall, they can see a long way across the grassland, which helps them to spot predators early.",
+eat:"Giraffes are herbivores. They mostly eat leaves, especially from thorny acacia trees. An adult giraffe can eat about 30 kg of leaves a day. To drink, a giraffe has to spread its front legs wide and bend down. This is a dangerous moment, because it cannot easily watch for predators.",
+fam:"Mothers give birth standing up. A newborn calf is already about 1.8 m tall — taller than most adult people! Young calves often stay together in a ‘nursery group’ while their mothers feed nearby.",
+danger:"Lions are the main predators of giraffes, and hyenas and leopards sometimes hunt calves. A giraffe defends itself with powerful kicks. People are the biggest threat: giraffes are losing their habitat, and some are hunted illegally. Giraffe numbers have dropped a lot in the last 30 years.",
+ad:[["Long tongue","A giraffe's tongue is about 50 cm long. It wraps around branches and pulls off leaves from between sharp thorns."],["Dark tongue","Its tongue is dark purple. Scientists think this protects it from sunburn."],["Juicy leaves","Giraffes get lots of water from the leaves they eat, so they can go for several days without drinking."],["Big heart","A giraffe's heart is about 60 cm long and very strong, so it can pump blood all the way up the long neck to the brain."]],
+facts:["A baby giraffe drops about 2 m to the ground when it is born. It can stand up within an hour!","Giraffes only sleep for a short time each day, often in quick naps of a few minutes.","Giraffes can run at about 50 km per hour for short distances."],
+qs:["How does a giraffe drink water?","How do giraffes protect themselves from predators?","Why is a giraffe's tongue dark?"]},
+
+{id:"zebra",b:"savanna",e:"🦓",n:"Zebra",t:"Herbivore",st:"Close to being at risk",where:"Grasslands of eastern and southern Africa",food:"Mostly grass",size:"About 1.4 m tall and 350 kg",life:"About 25 years",
+q:"Why do zebras have stripes?",
+x:["Scientists have wondered about this for a long time, and they have a few ideas.","One idea is that stripes keep biting flies away. Experiments show that flies find it hard to land on stripes, so zebras get fewer bites. This is important because flies can spread diseases.","Another idea is that stripes confuse predators. When a herd of zebras runs, all the stripes blur together. As a result, it is hard for a lion to pick out one zebra to chase.","Some scientists also think the stripes help zebras to stay cool. They are still investigating — perhaps the answer is all three!"],
+look:"Zebras look like small horses with black and white stripes. The stripes go all over their bodies, even onto their manes, which stand up straight. Underneath their fur, zebras have dark skin.",
+home:"Plains zebras live on the grasslands and savannas of eastern and southern Africa. They are never far from water, because they need to drink every day.",
+eat:"Zebras are herbivores and eat mostly grass. They can eat tough, long grass that many other animals do not like. When zebras eat the tops of the grass, it helps other grazers, such as wildebeest, reach the shorter, juicier grass underneath.",
+fam:"Zebras live in family groups made of one male (a stallion), several females and their young. Many family groups join together to make huge herds. A baby zebra, called a foal, can stand within about 15 minutes of being born and run within an hour. At first, its mother keeps other zebras away, so the foal learns her stripes, smell and voice.",
+danger:"Lions are the main predators of zebras. Hyenas, leopards, wild dogs and crocodiles also hunt them. Zebras stay safe by living in large groups, keeping watch, kicking and biting. Plains zebras are losing grassland to farms and fences.",
+ad:[["Migration","Every year, huge herds walk hundreds of kilometres to find fresh grass and water. This journey is called a migration."],["Eyes on the sides","A zebra's eyes are on the sides of its head, so it can see predators coming from almost every direction."],["Strong kick","A zebra's kick is strong enough to hurt a lion."]],
+facts:["No two zebras have the same stripes, just like no two people have the same fingerprints.","Zebras can sleep standing up, but usually only when other zebras are nearby to keep watch.","When a zebra senses danger, it makes a loud barking call to warn the herd."],
+qs:["How do zebras keep safe from lions?","Why do zebras migrate?","How does a zebra foal recognise its mother?"]},
+
+{id:"hippo",b:"savanna",e:"🦛",n:"Hippopotamus",t:"Herbivore",st:"At risk",where:"Rivers and lakes in Africa",food:"Grass",size:"Up to 1.6 m tall and 3,000 kg",life:"About 40 years",
+q:"How do hippos stay cool in the hot sun?",
+x:["Hippos spend most of the day in rivers and lakes. The water keeps their huge bodies cool and stops their skin from drying out.","Their eyes, ears and nostrils are on the top of their heads. This means they can see, hear and breathe while the rest of their body stays underwater.","Hippos also make their own sunscreen! Their skin oozes a reddish, oily liquid. This liquid protects their skin from the sun and may also help to stop germs.","When night comes and the air is cooler, hippos leave the water to eat grass."],
+look:"Hippos have huge, barrel-shaped bodies, short legs and a massive head. Their skin is grey-brown and almost hairless. They have enormous mouths with long, tusk-like teeth.",
+home:"Hippos live in rivers, lakes and swamps in Africa, south of the Sahara Desert. They need water that is deep enough to cover their whole body, with grassland nearby where they can feed.",
+eat:"Hippos are herbivores. At night, they leave the water and walk several kilometres to graze on grass. They use their wide, tough lips to pull up the grass. Even though they are huge, they eat less than you might expect, because they rest in the water for most of the day.",
+fam:"Hippos live in groups of about 10 to 30, called pods. A baby hippo, called a calf, is often born underwater and has to swim to the surface to take its first breath. Calves can drink their mother's milk underwater by closing their ears and nostrils.",
+danger:"Adult hippos are rarely attacked, but lions, hyenas and crocodiles may hunt calves. People are the biggest threat: hippos are losing their rivers and grasslands, and some are hunted for their meat and teeth.",
+ad:[["Closing nostrils","Hippos can close their ears and nostrils when they go underwater, so water does not get in."],["River walkers","Hippos are too heavy to float well, so they walk or bounce along the bottom of the river."],["Giant teeth","Their huge teeth are for fighting, not eating. They pull up grass with their wide lips."]],
+facts:["A hippo can eat about 40 kg of grass in one night.","Hippos can hold their breath underwater for about 5 minutes.","Even though they look slow, hippos can run faster than most people for a short distance."],
+qs:["Why do hippos spend the day in water?","How do hippos look after their babies?","Why are hippos dangerous?"]},
+
+{id:"cheetah",b:"savanna",e:"🐆",n:"Cheetah",t:"Carnivore",st:"At risk",where:"Open grasslands of Africa (and a few in Iran)",food:"Gazelles, impalas, hares and birds",size:"About 80 cm tall and 35–65 kg",life:"About 10–12 years",
+q:"How can cheetahs run so fast?",
+x:["The cheetah is the fastest land animal. It can reach about 100 km per hour — as fast as a car on a motorway! Its whole body is built for speed.","First, a cheetah has a long, bendy spine. When it runs, its spine stretches out and then curls up, like a spring. This means each stride is very long — about 7 m.","Next, a cheetah has long, thin legs and a light body. Its claws do not pull back fully, so they grip the ground like the spikes on running shoes.","Finally, a cheetah's long tail works like the rudder on a boat. It helps the cheetah balance and turn quickly when it is chasing prey that zigzags.","However, running this fast uses lots of energy and makes the cheetah very hot, so it can only sprint for about 20–30 seconds."],
+look:"Cheetahs are slim cats with small heads, long legs and a long tail. Their golden fur is covered in solid black spots, and they have black ‘tear marks’ that run from their eyes to their mouths.",
+home:"Cheetahs live mainly on open grasslands and savannas in Africa, where they have plenty of space to run. A very small number live in Iran, in Asia.",
+eat:"Cheetahs are carnivores. They mostly hunt small antelopes such as gazelles and impalas. Unlike lions, cheetahs usually hunt during the day. They creep as close as they can, then sprint. After a chase, the cheetah must rest before it eats, and stronger predators such as lions and hyenas sometimes steal its meal.",
+fam:"Female cheetahs live alone, except when they have cubs. Cubs have a fluffy grey ‘mantle’ of fur on their backs, which may help them hide in long grass. Cubs stay with their mother for about 18 months. She teaches them to hunt by bringing back live prey for them to practise on.",
+danger:"Lions and hyenas kill many cheetah cubs. People are a big threat too: cheetahs are losing space as farms grow, and some cubs are taken from the wild to be sold as pets. There are only about 7,000 cheetahs left in the wild.",
+ad:[["Big nostrils","Large nostrils and lungs take in lots of air, so the cheetah gets enough oxygen when it sprints."],["Tear marks","Scientists think the black lines on its face reduce glare from the sun, like a footballer's eye black."],["Spotty coat","Solid black spots help it to hide in the long grass while it creeps towards prey."]],
+facts:["Cheetahs cannot roar. Instead, they chirp like birds, purr and hiss.","A cheetah can go from standing still to nearly 100 km per hour in about 3 seconds.","Cheetahs often climb termite mounds or trees to look out for prey."],
+qs:["Why can cheetahs only run fast for a short time?","How do cheetah mothers teach their cubs?","Why are cheetahs in danger?"]},
+
+{id:"rhino",b:"savanna",e:"🦏",n:"White rhinoceros",t:"Herbivore",st:"Close to being at risk",where:"Grasslands of southern and eastern Africa",food:"Short grass",size:"About 1.8 m tall and up to 3,500 kg",life:"About 40–50 years",
+q:"Why do rhinos roll in mud?",
+x:["Rhinos love to roll in mud holes. This is called wallowing, and it helps them in several ways.","First, the savanna is very hot, and rhinos cannot sweat much. When they cover themselves in mud, the wet mud cools their skin. As the mud dries slowly, it keeps them cool for longer.","Next, the dried mud works like sunscreen. It protects the rhino's skin from sunburn.","Finally, mud helps to protect rhinos from biting insects. When the dried mud falls off, it can take ticks and other bugs with it."],
+look:"The white rhino is the second-largest land animal, after the elephant. Despite its name, it is grey, not white. It has thick, armour-like skin, a huge head and two horns on its nose. The front horn can grow longer than 1 m.",
+home:"White rhinos live on grasslands and savannas in southern and eastern Africa, close to water and mud holes. Today, most of them live in protected national parks and reserves.",
+eat:"White rhinos are grazers, which means they eat grass. They walk with their heads low to the ground and use their wide lips to crop short grass, a bit like a lawnmower.",
+fam:"Females and their calves often live together in small groups called crashes. Adult males usually live alone in their own territory. A calf grows inside its mother for about 16 months and stays with her for about three years.",
+danger:"Adult rhinos are so large that few animals hunt them, but lions and hyenas may attack calves. Poaching is the biggest threat: people illegally kill rhinos for their horns. Rangers now guard many rhinos, and some parks carefully remove rhinos' horns so poachers are less interested in them.",
+ad:[["Horns","Rhino horns are made of keratin — the same material as your fingernails. Rhinos use them to defend themselves and their calves."],["Wide lips","The white rhino has a wide, flat mouth, which is perfect for mowing short grass."],["Super senses","Rhinos cannot see very well, but they have excellent hearing and smell to sense danger."]],
+facts:["The name ‘white rhino’ may have come from a mix-up of a word meaning ‘wide’, describing its wide lips.","A group of rhinos is called a crash.","Oxpecker birds ride on rhinos and eat ticks off their skin. They also call out when danger is near."],
+qs:["How do rhinos use their horns?","Why are rhinos in danger?","How do oxpeckers help rhinos?"]},
+
+{id:"vulture",b:"savanna",e:"🦅",n:"White-backed vulture",t:"Scavenger",st:"Critically endangered",where:"Savannas of Africa, south of the Sahara Desert",food:"Dead animals",size:"Wings up to 2.2 m wide; 4–7 kg",life:"About 20 years or more",
+q:"Why are vultures important to the savanna?",
+x:["Vultures are scavengers. This means they eat animals that are already dead, rather than hunting live prey.","When an animal dies on the savanna, its body starts to rot. Rotting meat can spread germs and diseases to other animals and to people. Vultures arrive quickly, and a big group can strip a body down to the bones in a very short time. As a result, they clean up the savanna and stop diseases from spreading.","Vultures are so important that people call them ‘nature's clean-up crew’. Without them, there would be more rotting bodies, more flies and more disease."],
+look:"The white-backed vulture is a large brown bird with a bald, dark grey head and neck. Its lower back is white, which you can see when it flies. It has a strong, hooked beak for tearing meat.",
+home:"These vultures live on open savannas with tall trees, where they build their nests. They soar high above the grassland looking for food.",
+eat:"Vultures eat the bodies of dead animals, called carcasses. They have amazing eyesight and can spot food from high in the sky. They also watch each other — when one vulture drops down, others follow, so lots of vultures quickly gather.",
+fam:"Pairs build big nests of sticks at the top of tall trees. The female lays just one egg each year. Both parents take turns to keep the egg warm and to feed the chick, which stays in the nest for about four months.",
+danger:"Vulture numbers have fallen very quickly. Many die after eating carcasses that people have poisoned to kill lions or other predators. Others are killed for traditional medicines or fly into power lines.",
+ad:[["Bald head","Vultures have few feathers on their heads and necks. This means they stay cleaner when they push their heads into a carcass."],["Strong stomach","Their stomach acid is so strong that it kills most germs in rotten meat, so they do not get sick."],["Gliding wings","Long, wide wings let them ride on rising warm air, so they can soar for hours using very little energy."]],
+facts:["A vulture can eat about 1 kg of meat in one meal.","Vultures often spread their wings in the sun to warm up and dry their feathers.","A group of vultures feeding together is sometimes called a wake."],
+qs:["How do vultures find food?","How is a vulture's body adapted to eating dead animals?","Why are vultures in danger?"]},
+
+{id:"dung-beetle",b:"savanna",e:"🪲",n:"Dung beetle",t:"Dung eater",st:"Common",where:"Savannas, grasslands and forests on every continent except Antarctica",food:"Dung (animal poo)",size:"Most are about 1–3 cm long",life:"Most live about 1–3 years",
+q:"How do dung beetles help the savanna?",
+x:["Every day, the animals of the savanna make enormous amounts of dung. Without dung beetles, the ground would be covered in it! Dung beetles help in three main ways.","First, they clean up. Many dung beetles roll dung into balls and push them away, then bury them underground to eat or to lay eggs in. This means the dung is quickly cleared away.","Next, they feed the soil. Buried dung adds goodness to the soil, which helps grass and other plants to grow. As a result, plant-eating animals have more food.","Finally, burying dung keeps flies away. Flies lay their eggs in dung, so less dung means fewer flies and fewer diseases."],
+look:"Dung beetles are insects with a hard, shiny shell. Some are black or brown, while others are bright green or blue. Like all insects, they have six legs and three body parts.",
+home:"Dung beetles live almost everywhere in the world except Antarctica. On the African savanna, there are hundreds of different kinds, because there is so much dung from elephants, zebras and other animals.",
+eat:"Dung beetles eat dung — animal poo! They feed on the liquid in it, which contains tiny bits of food. They can smell fresh dung from far away and often arrive within minutes.",
+fam:"There are three main types of dung beetle: rollers, which roll dung balls away; tunnellers, which dig tunnels under the dung; and dwellers, which live inside the dung pile. Females lay eggs inside balls of dung. When the larvae hatch, they eat the dung around them, then turn into adult beetles.",
+danger:"Birds, lizards, mice and other animals eat dung beetles. Some medicines given to farm animals end up in their dung and can harm the beetles.",
+ad:[["Strong legs","Spiky front legs work like shovels for digging and shaping dung balls."],["Super strength","Some dung beetles can push balls many times heavier than their own bodies."],["Star navigation","Some dung beetles use the Milky Way at night to roll their ball in a straight line."]],
+facts:["Ancient Egyptians thought dung beetles were special and carved them as lucky charms called scarabs.","One pile of elephant dung can attract thousands of dung beetles.","For their size, dung beetles are among the strongest insects in the world."],
+qs:["How do dung beetles find their way?","What are the three types of dung beetle?","Why are dung beetles important for farmers?"]},
+
+{id:"warthog",b:"savanna",e:"🐗",n:"Warthog",t:"Omnivore",st:"Safe for now",where:"Savannas and grasslands of Africa",food:"Grass, roots, bulbs, berries and sometimes insects",size:"About 75 cm tall and 50–100 kg",life:"About 12–15 years",
+q:"Why do warthogs kneel down to eat?",
+x:["Warthogs have quite short necks but long legs. This makes it hard for them to reach the short grass they like to eat.","To solve this, warthogs bend their front legs and kneel down while they eat. They have thick pads of skin on their knees, so kneeling does not hurt.","Kneeling means they can nibble short grass and dig up roots and bulbs with their snouts. This is important in the dry season, when the grass dries up and roots are the main food left."],
+look:"Warthogs are wild pigs with grey skin and only a little hair, except for a long mane down their backs. They get their name from the bumps on their faces, which look like warts. These bumps help to protect their faces when they fight.",
+home:"Warthogs live on savannas and grasslands across Africa, south of the Sahara Desert. They sleep in burrows in the ground. Burrows keep them safe, warm at night and cool during the day.",
+eat:"Warthogs are mostly herbivores. They eat grass, roots, bulbs and berries, and sometimes insects or eggs. Their tough snouts are perfect for digging.",
+fam:"Warthogs live in family groups called sounders, made of females and their young. Piglets are born in the burrow and stay inside for their first few weeks.",
+danger:"Lions, leopards, cheetahs, hyenas and crocodiles hunt warthogs. A warthog can run at about 50 km per hour and often dashes into its burrow to escape.",
+ad:[["Tusks","Warthogs have two pairs of tusks. They use them to dig and to defend themselves."],["Backwards in","They shelter in old aardvark burrows. Adults go in backwards, so their tusks face out towards any predator."],["Mud baths","Rolling in mud keeps them cool and protects them from insects."]],
+facts:["When warthogs run, they hold their tails straight up like flags. This may help piglets follow them through tall grass.","Birds called oxpeckers, and even mongooses, help warthogs by eating ticks off their skin.","Warthogs can go for several months without drinking in the dry season."],
+qs:["How do warthogs escape from predators?","How do warthogs use their burrows?","How do other animals help warthogs?"]}
+);
+A.push(
+{id:"polar-bear",b:"arctic",e:"🐻‍❄️",n:"Polar bear",t:"Carnivore",st:"At risk",where:"On the sea ice around the North Pole",food:"Mostly seals",size:"Males up to 3 m long and 700 kg",life:"About 20–25 years",
+q:"How do polar bears stay warm in the freezing Arctic?",
+x:["The Arctic can be colder than −40°C, so polar bears need to keep the heat in their bodies.","First, they have a thick layer of fat under their skin called blubber. It can be up to 10 cm thick and works like a warm blanket.","Next, they have two layers of fur. The short under-fur traps warm air, and the long outer hairs keep out water and wind.","Finally, under all that fur, a polar bear's skin is black! Dark colours soak up heat from the sun, so this helps the bear to stay warm."],
+look:"Polar bears are the largest bears in the world and the largest meat-eating animals that live on land. They have thick, creamy-white fur, black skin, a long neck and small, rounded ears. Males are about twice as big as females.",
+home:"Polar bears live in the Arctic, in Canada, Alaska (USA), Russia, Greenland and Norway. They spend most of their lives on the sea ice, which they use as a platform for hunting seals. They may walk or swim very long distances to find food.",
+eat:"Polar bears are carnivores and mostly eat seals. A polar bear often waits beside a seal's breathing hole for hours. When the seal comes up for air, the bear grabs it. Polar bears mainly eat the seal's fatty blubber, which gives them lots of energy.",
+fam:"In autumn, a pregnant female digs a den in the snow. Her tiny cubs are born in the middle of winter, when they are about the size of a guinea pig. The family stays in the den until spring, and the cubs drink their mother's rich milk. Cubs stay with their mother for about two and a half years, learning how to hunt.",
+danger:"Adult polar bears have no natural predators. The biggest danger is climate change. As the Earth warms, sea ice melts earlier in spring and freezes later in autumn. This means polar bears have less time to hunt seals, so many go hungry.",
+ad:[["Huge paws","Wide paws spread the bear's weight, so it does not crack thin ice. Small bumps on the pads stop it slipping."],["Super smell","A polar bear can smell a seal under the ice from about 1 km away."],["Strong swimmer","Polar bears swim between pieces of ice, using their big front paws like paddles."]],
+facts:["Polar bear fur looks white, but each hair is actually see-through and hollow!","A mother polar bear does not eat for months while she is in her den with her cubs.","Polar bears can swim for days at a time without resting."],
+qs:["How do polar bears hunt seals?","How does melting ice affect polar bears?","How do polar bear mothers look after their cubs?"]},
+
+{id:"arctic-fox",b:"arctic",e:"🦊",n:"Arctic fox",t:"Omnivore",st:"Safe for now",where:"The tundra all around the Arctic",food:"Lemmings, birds, eggs, fish, berries and leftovers",size:"About 55 cm long, plus a fluffy tail; 3–5 kg",life:"About 3–6 years",
+q:"How does the Arctic fox's coat help it survive?",
+x:["The Arctic fox's coat changes colour with the seasons. In winter, the land is covered in snow, so the fox grows a thick white coat. This camouflage helps it to sneak up on prey and hide from predators.","In summer, the snow melts and the ground turns brown and grey. The fox sheds its white coat and grows a thinner brown or grey one. As a result, it stays hidden all year round.","Its winter coat is one of the warmest of any animal. This means the fox can survive even when it is −50°C!"],
+look:"The Arctic fox is a small fox with a round body, short legs, small ears and a short nose. In winter, its fur is thick and white. In summer, it is brown or grey. Its bushy tail is very long and fluffy.",
+home:"Arctic foxes live on the tundra all around the Arctic, in places such as Canada, Alaska, Greenland, Russia, Norway and Iceland. They dig dens in the ground with lots of tunnels and entrances. Some dens have been used by foxes for hundreds of years.",
+eat:"Lemmings are the Arctic fox's main food. When lemmings are hard to find, Arctic foxes eat almost anything: birds, eggs, fish, berries and leftover seal meat from polar bear kills. In summer, they bury extra food to eat later in the winter.",
+fam:"Arctic foxes usually stay with one partner. Families live in dens, and when there are lots of lemmings, a mother can have more than 10 pups at once! Both parents bring food to the pups.",
+danger:"Polar bears, wolves, golden eagles and snowy owls sometimes hunt Arctic foxes, especially young ones. As the Arctic gets warmer, bigger red foxes are moving further north. They compete with Arctic foxes for food and dens.",
+ad:[["Small ears and nose","Short ears and a short nose lose less heat than long ones, so the fox stays warmer."],["Furry feet","Fur on the bottom of its paws keeps its feet warm and stops it slipping on ice."],["Super hearing","It can hear lemmings moving under the snow. Then it leaps up and dives head-first into the snow to catch them!"],["Bushy tail","It curls its fluffy tail around its body like a scarf when it sleeps."]],
+facts:["Arctic foxes sometimes follow polar bears so that they can eat their leftovers.","Arctic foxes do not start to shiver until it is about −70°C!","Arctic foxes can travel thousands of kilometres across the sea ice looking for food."],
+qs:["How do Arctic foxes find food in winter?","How does the Arctic fox's body stop it losing heat?","Why do Arctic foxes store food?"]},
+
+{id:"ringed-seal",b:"arctic",e:"🦭",n:"Ringed seal",t:"Carnivore",st:"Safe for now",where:"The Arctic Ocean, on and under the sea ice",food:"Fish and small shrimp-like animals",size:"About 1.5 m long and 50–70 kg",life:"Up to about 25 years",
+q:"How do ringed seals breathe when the sea is covered in ice?",
+x:["Seals are mammals, so they need to breathe air, just like us. But in winter, the sea is covered by a thick sheet of ice. How do they get air?","Ringed seals make breathing holes. When the ice first starts to form, a seal uses the strong claws on its front flippers to scratch a hole. It keeps coming back to scratch the hole again and again, so the hole never freezes over.","A seal can look after several breathing holes at once. This means it can swim under the ice, find food and still come up for air."],
+look:"Ringed seals are small, chubby seals with dark grey fur covered in pale rings. They have round heads, big dark eyes and short front flippers with strong claws.",
+home:"Ringed seals live in the Arctic Ocean and the seas nearby. They can live under thick sea ice all winter, because they keep their breathing holes open.",
+eat:"Ringed seals are carnivores. They eat fish, such as Arctic cod, and small shrimp-like animals. They hunt under the ice, using their sensitive whiskers to feel prey moving in the dark water.",
+fam:"In spring, a mother digs a snow cave, called a lair, on top of the ice above a breathing hole. Her pup is born inside, with fluffy white fur that keeps it warm. The pup drinks fatty milk for about six weeks and grows quickly.",
+danger:"Polar bears are the ringed seal's main predator. Arctic foxes may hunt pups, and killer whales hunt seals in open water. Melting sea ice and less snow are big problems, because seals need snow lairs to hide and protect their pups.",
+ad:[["Blubber","A thick layer of fat keeps the seal warm in the icy water."],["Sensitive whiskers","Whiskers can feel tiny movements in the water, so seals can find fish in the dark."],["Long dives","A ringed seal can stay underwater for about 45 minutes."]],
+facts:["Ringed seals get their name from the pale rings on their dark grey fur.","Ringed seals are the smallest and most common seals in the Arctic.","Ringed seals are the main food of polar bears."],
+qs:["How do seal mothers protect their pups?","How do ringed seals find food in dark water?","Why do ringed seals need snow?"]},
+
+{id:"snowy-owl",b:"arctic",e:"🦉",n:"Snowy owl",t:"Carnivore",st:"At risk",where:"Open tundra of the Arctic",food:"Mostly lemmings, also hares and birds",size:"About 60 cm long; wings up to 1.5 m wide",life:"About 10 years",
+q:"Why do snowy owls hunt in the daytime?",
+x:["Most owls are nocturnal, which means they hunt at night. Snowy owls are different — they often hunt during the day.","This is because of the Arctic summer. In summer, the sun does not set for weeks, so there is no dark night! If snowy owls only hunted in the dark, they would not be able to find enough food.","Snowy owls have excellent eyesight and hearing. They sit very still on a bump in the ground, then swoop silently down on lemmings. They can even hear prey moving under the snow."],
+look:"Snowy owls are big owls with round heads, yellow eyes and thick white feathers. Adult males are almost pure white. Females and young owls have dark brown spots and bars, which help them hide on the ground.",
+home:"In summer, snowy owls live on the open Arctic tundra, where there are no trees. In winter, some stay in the Arctic, but others fly south to Canada, the northern USA, Europe and Asia.",
+eat:"Snowy owls are carnivores. Their main food is lemmings, but they also eat hares, ducks, fish and other birds. They usually swallow small animals whole.",
+fam:"Snowy owls nest on the ground, often on a small hill so they can look out for danger. In years with lots of lemmings, a female may lay more than 10 eggs. In years with few lemmings, she may not lay any at all. The male brings food while the female sits on the eggs.",
+danger:"Arctic foxes, wolves and seabirds called skuas may eat eggs and chicks, so parents fiercely defend the nest. Climate change is changing the tundra and the number of lemmings, which affects how many owlets survive.",
+ad:[["Feathery feet","Thick feathers cover their feet like slippers, so their toes stay warm."],["White feathers","White feathers are camouflage against the snow."],["Pellets","They swallow small prey whole. Later, they cough up the bones and fur in a ball called a pellet."]],
+facts:["One snowy owl can eat more than 1,600 lemmings in a year!","Like other owls, snowy owls can turn their heads about 270 degrees.","The snowy owl is the official bird of Quebec in Canada."],
+qs:["How do snowy owls look after their eggs?","Why do some snowy owls fly south in winter?","How does the number of lemmings affect snowy owls?"]},
+
+{id:"reindeer",b:"arctic",e:"🦌",n:"Reindeer",t:"Herbivore",st:"At risk",where:"Tundra and forests of the far north (called caribou in North America)",food:"Lichen, grass and leaves",size:"About 1.2 m tall and up to 180 kg",life:"About 15 years",
+q:"How do reindeer find food under the snow?",
+x:["In winter, the Arctic ground is buried under snow. Reindeer still need to eat, so they must dig for their food.","Reindeer have amazing hooves that change with the seasons. In summer, the pads of their hooves are soft and spongy, which helps them walk on wet, boggy ground. In winter, the pads shrink, so the hard, sharp edges of the hoof stick out. These edges grip the ice and work like shovels, so reindeer can dig through the snow.","Under the snow, they find lichen. Reindeer can even smell lichen that is hidden under the snow!"],
+look:"Reindeer are medium-sized deer with thick brown and grey fur and a pale neck. Both males and females have large, branching antlers. Their hooves are wide, like snowshoes.",
+home:"Reindeer live on the Arctic tundra and in the forests just south of it, in Europe, Asia and North America. In North America, wild reindeer are called caribou.",
+eat:"In summer, reindeer eat grass, leaves, mushrooms and other plants. In winter, they eat mostly lichen, which they dig up from under the snow.",
+fam:"Calves are born in late spring. A calf can stand very soon after it is born and can follow its mother within a few hours. This is important, because the herd is always on the move.",
+danger:"Wolves, bears, lynx and wolverines hunt reindeer, and golden eagles may take calves. Climate change is a problem, because rain in winter can freeze into a hard layer of ice over the lichen, which reindeer cannot dig through.",
+ad:[["Antlers","Both males and females grow antlers. Reindeer are the only kind of deer where this happens."],["Warming nose","Their noses warm up cold air before it reaches their lungs."],["Long journeys","Some herds walk thousands of kilometres every year to find food. This is called a migration."],["Two-layer coat","Hollow outer hairs trap warm air, and a woolly under-layer keeps the cold out."]],
+facts:["Reindeer knees make a clicking sound when they walk. This may help the herd stay together in a snowstorm.","Scientists found that reindeer eyes change colour from gold in summer to blue in winter, which helps them see in the long, dark winter.","In some Arctic places, people herd reindeer and use them for milk, meat, clothing and pulling sleds."],
+qs:["Why do reindeer migrate?","How do reindeer keep warm?","Why do people in the Arctic herd reindeer?"]},
+
+{id:"arctic-wolf",b:"arctic",e:"🐺",n:"Arctic wolf",t:"Carnivore",st:"Safe for now",where:"The far north of Canada and Greenland",food:"Musk oxen, Arctic hares and lemmings",size:"About 80 cm tall and 30–70 kg",life:"About 7–10 years",
+q:"How do Arctic wolves survive in such a harsh place?",
+x:["The far north of the Arctic is one of the hardest places on Earth to live. It is freezing cold, dark for months in winter and there is not much food. Arctic wolves have several ways to survive.","First, they live and hunt in packs. Working together means they can catch big animals, such as musk oxen, which would be too strong for one wolf. This gives the whole pack more food.","Next, they are built for the cold. Their thick white fur has two layers, and their ears and noses are shorter than other wolves', so they lose less heat.","Finally, Arctic wolves can travel huge distances to find food. When the pack makes a big catch, each wolf can eat a lot of meat at once, so it can last until the next meal."],
+look:"Arctic wolves are a type of grey wolf with thick white fur. They are a little smaller than other grey wolves, with shorter ears, a shorter muzzle and shorter legs, which help them to keep warm.",
+home:"Arctic wolves live in the very far north of Canada and in Greenland. Very few people live there. The ground is often frozen too hard to dig, so they make dens in caves or rocky places.",
+eat:"Arctic wolves are carnivores. They mostly hunt musk oxen and Arctic hares, and also eat lemmings, birds and caribou. A wolf can eat about 9 kg of meat in one meal, then go several days without food.",
+fam:"A pack is a family, usually led by a mother and father wolf, with their pups from different years. Pups are born in spring in a den. The whole pack helps to feed them by bringing back meat.",
+danger:"Arctic wolves have no natural predators apart from other wolves, and sometimes polar bears. Climate change may affect them, because unusual weather can make it harder for musk oxen and hares to find food.",
+ad:[["White coat","Their white fur blends in with the snow, so they can get closer to prey."],["Furry paws","Fur between their toe pads helps them grip the ice and keeps their feet warm."],["Teamwork","Pack members howl to stay in touch and work together to look after the pups."]],
+facts:["In winter, Arctic wolves may go months without seeing the sun.","A wolf's howl can travel about 10 km across the open tundra.","Arctic wolf pups are born with dark fur, which turns white as they grow."],
+qs:["How do wolves work as a team?","How is an Arctic wolf different from other wolves?","How do wolf packs look after their pups?"]},
+
+{id:"beluga",b:"arctic",e:"🐋",n:"Beluga whale",t:"Carnivore",st:"Safe for now",where:"Cold Arctic seas and river mouths",food:"Fish, squid, crabs, shrimp and worms",size:"Up to 5.5 m long and 1,500 kg",life:"About 40–60 years",
+q:"Why are beluga whales called the ‘canaries of the sea’?",
+x:["Canaries are small birds that sing. Beluga whales got this nickname because they are very noisy! They make whistles, clicks, squeaks, chirps and bell-like sounds.","Belugas live in groups called pods, so they use sounds to talk to each other. This helps them to stay together, find each other and warn of danger.","They also use clicks to find their way and catch food. A beluga sends out clicks, which bounce off objects and come back as echoes. This is called echolocation. It means belugas can find fish — and even find holes in the ice to breathe through — in dark or murky water."],
+look:"Beluga whales are white, with a round head and a face that looks like it is smiling. They are born grey and slowly turn white as they grow up. Unlike most whales, belugas can turn their heads, because the bones in their necks are not joined together.",
+home:"Belugas live in cold seas around the Arctic. In summer, many swim into shallow bays and river mouths, where the water is a little warmer. In winter, they move to areas near the edge of the sea ice.",
+eat:"Belugas are carnivores. They eat fish such as salmon and cod, as well as squid, crabs, shrimp and worms. They suck in their prey and swallow it whole.",
+fam:"Belugas live in pods, which can be a few whales or hundreds. A calf grows inside its mother for about 14–15 months and then drinks her milk for up to two years. Calves swim very close to their mothers.",
+danger:"Killer whales and polar bears hunt belugas. Belugas can get trapped if ice freezes over their breathing areas. Pollution, noise from ships and melting sea ice are also problems.",
+ad:[["Melon","The round bump on a beluga's forehead is called a melon. It can change shape, which helps the beluga aim its sounds."],["No back fin","Belugas have a low ridge instead of a tall back fin, so they can swim easily under the ice."],["Blubber","A thick layer of blubber keeps belugas warm in the icy water."]],
+facts:["Belugas can swim backwards!","Some belugas have even copied the sounds of human voices.","Every summer, thousands of belugas gather in river mouths in northern Canada."],
+qs:["How do belugas use sound?","How are belugas adapted to swimming under ice?","How do beluga calves stay safe?"]},
+
+{id:"arctic-hare",b:"arctic",e:"🐇",n:"Arctic hare",t:"Herbivore",st:"Safe for now",where:"Tundra of northern Canada and Greenland",food:"Woody plants, moss, lichen, buds and berries",size:"About 60 cm long and 3–5 kg",life:"About 3–5 years",
+q:"How do Arctic hares survive the freezing winter?",
+x:["Arctic hares do not hibernate, so they must survive the whole freezing winter awake. They have several ways to do this.","First, they have very thick fur that traps warm air close to their bodies. In most places, their fur is white in winter, which also helps them hide in the snow.","Next, their bodies are built to save heat. They have shorter ears than other hares, so less heat escapes. When it is very cold, hares huddle together, which helps them to stay warm.","Finally, they dig shelters in the snow. Snow traps heat, so a hare resting in a snow hollow is protected from the freezing wind."],
+look:"Arctic hares are large hares with thick fur. In winter, their fur is white, but the tips of their ears stay black. In the southern parts of where they live, their fur turns grey-brown in summer.",
+home:"Arctic hares live on the treeless tundra in northern Canada and Greenland. They often live on rocky hillsides, where the wind blows the snow away and makes it easier to find plants.",
+eat:"Arctic hares are herbivores. In winter, they dig through the snow to eat woody plants, moss and lichen. In summer, they eat buds, leaves, berries and flowers.",
+fam:"Baby hares are called leverets. Unlike baby rabbits, they are born with fur and with their eyes open, so they are ready to move quickly. Their mother leaves them hidden and only comes back to feed them. Leverets grow fast and are almost adult size by autumn.",
+danger:"Arctic wolves, Arctic foxes, snowy owls, lynxes and stoats hunt Arctic hares. Their best defences are camouflage and speed.",
+ad:[["Big back feet","Large, furry back feet work like snowshoes, so the hare does not sink into deep snow."],["Strong teeth","Sharp front teeth can bite through frozen plants and woody twigs."],["Speedy runner","Arctic hares can run at about 60 km per hour and can hop on their back legs like a kangaroo."]],
+facts:["Sometimes hundreds of Arctic hares gather together in big groups.","Arctic hares stand up on their back legs to look out for predators.","Arctic hares are much bigger than most rabbits — about the size of a small dog."],
+qs:["How do Arctic hares escape predators?","How do Arctic hares find food under the snow?","What is the difference between a hare and a rabbit?"]},
+
+{id:"musk-ox",b:"arctic",e:"🐂",n:"Musk ox",t:"Herbivore",st:"Safe for now",where:"Arctic tundra of Canada and Greenland",food:"Grasses, willow, moss and lichen",size:"About 1.5 m tall and 200–400 kg",life:"About 15–20 years",
+q:"How do musk oxen protect themselves from wolves?",
+x:["Musk oxen live in herds on the open tundra. There are no trees or caves to hide in, so when wolves attack, they cannot run and hide. Instead, they work together.","When a herd senses danger, the adults quickly form a tight circle or line, facing outwards. The young calves are kept safely in the middle.","This means the wolves face a wall of heavy heads and sharp, curved horns. If a wolf comes too close, an adult may charge at it and then step back into the circle. As a result, it is very hard for wolves to catch a musk ox."],
+look:"Musk oxen are large, shaggy animals with very long dark brown hair, a hump on their shoulders and short legs. Both males and females have curved horns that grow down beside their faces and then hook upwards.",
+home:"Musk oxen live on the Arctic tundra in northern Canada and Greenland. They have also been brought back to Alaska, Norway and Russia. In winter, they look for places where the wind blows the snow thin, so it is easier to dig for food.",
+eat:"Musk oxen are herbivores. In summer, they eat grasses, flowers and willow leaves. In winter, they dig through the snow with their hooves to find moss, lichen and dry plants. They save energy by moving very little.",
+fam:"Musk oxen live in herds of about 10 to 30. Calves are born in spring and can follow the herd within a few hours. In summer, adult males fight by running at each other and crashing their horns together.",
+danger:"Wolves, and sometimes polar bears and grizzly bears, hunt musk oxen. Long ago, people hunted so many musk oxen that they disappeared from some places. Now they are protected.",
+ad:[["Super wool","Their soft under-wool, called qiviut, is much warmer than sheep's wool."],["Long hair","Long outer hair hangs almost to the ground like a skirt, keeping out wind and snow."],["Wide hooves","Wide, sharp hooves help them walk on snow and dig for plants."]],
+facts:["Musk oxen lived at the same time as woolly mammoths, during the Ice Age.","Their name comes from the strong smell that males make in the mating season.","When males crash heads, the sound can be heard more than a kilometre away."],
+qs:["How do musk oxen keep warm?","How do musk oxen work together?","Why did musk oxen disappear from some places?"]},
+
+{id:"arctic-tern",b:"arctic",e:"🐦",n:"Arctic tern",t:"Carnivore",st:"Safe for now",where:"Nests in the Arctic; flies to Antarctica every year",food:"Small fish, krill and insects",size:"About 35 cm long and only about 100 g",life:"About 30 years",
+q:"Why do Arctic terns fly from the Arctic to the Antarctic every year?",
+x:["The Arctic tern makes the longest migration of any animal. Every year, it flies from the Arctic, near the North Pole, all the way to the Antarctic, near the South Pole — and back again!","Terns do this because of the seasons. In the northern summer, the Arctic has lots of food and long hours of daylight, so terns fly there to lay eggs and raise chicks. When autumn comes, the Arctic gets dark and cold, so the terns fly south.","By the time they reach the Antarctic, it is summer there. This means the terns get two summers every year. They see more daylight than any other animal, which gives them more time to find food."],
+look:"Arctic terns are slim white and grey seabirds with a black cap on their heads, a blood-red beak and short red legs. They have long, forked tails, a bit like swallows.",
+home:"Arctic terns nest on beaches, rocky islands and tundra around the Arctic, including in Canada, Greenland, Iceland, Scandinavia and the UK. They spend the rest of the year at sea and in the ocean around Antarctica.",
+eat:"Arctic terns are carnivores. They eat small fish, krill, small crabs and insects. They catch fish by hovering above the water and then diving in.",
+fam:"Arctic terns nest in large groups called colonies. The nest is just a shallow dip in the ground. The female lays 1–3 eggs, and both parents look after the chicks. Chicks can fly about three to four weeks after they hatch.",
+danger:"Gulls, foxes, rats and skuas may steal eggs and chicks. Arctic terns fiercely defend their nests and will dive-bomb anything that comes too close — even people!",
+ad:[["Long, thin wings","Long, pointed wings let terns glide and fly long distances without getting tired."],["Following the wind","Terns do not fly in a straight line. They follow winds that push them along, which saves energy."],["Diving for food","They hover above the water, then plunge in to catch small fish."]],
+facts:["An Arctic tern can fly about 70,000 km in one year.","In its whole life, an Arctic tern may fly as far as going to the Moon and back about three times!","Arctic terns can live for more than 30 years."],
+qs:["How do Arctic terns protect their nests?","How do Arctic terns catch food?","Why do Arctic terns see more daylight than any other animal?"]}
+);
+A.push(
+{id:"jaguar",b:"rainforest",e:"🐆",n:"Jaguar",t:"Carnivore",st:"Close to being at risk",where:"Rainforests of Central and South America",food:"Capybaras, deer, fish, turtles and caimans",size:"Up to 1.8 m long, plus tail; up to 100 kg",life:"About 12–15 years",
+q:"How do jaguars catch their prey?",
+x:["Jaguars are ambush hunters. This means they hide and wait, then attack by surprise.","Their golden fur is covered in spots called rosettes. In the rainforest, sunlight shines through the leaves and makes patches of light and shadow. The rosettes blend in with these patches, so prey cannot see the jaguar.","When an animal comes close, the jaguar pounces. It has the strongest bite of any big cat for its size. As a result, it can bite through the hard shells of turtles."],
+look:"Jaguars are the biggest cats in the Americas. They have stocky, muscly bodies, large heads and powerful jaws. Their golden-yellow fur is covered with rosettes — rings with spots inside them.",
+home:"Jaguars live in rainforests and swamps in Central and South America, especially in the Amazon rainforest. They like to live near rivers and lakes. Each jaguar has its own territory, which it marks with scratches on trees.",
+eat:"Jaguars are carnivores and eat more than 80 kinds of animals, including capybaras, peccaries, deer, monkeys, fish, turtles and caimans. They usually kill their prey with one powerful bite.",
+fam:"Jaguars live alone, except when a mother is raising her cubs. Cubs are born blind and open their eyes after about two weeks. They stay with their mother for up to two years, learning how to hunt.",
+danger:"Adult jaguars have no natural predators. People are their biggest threat. Rainforests are being cut down for farms and roads, so jaguars lose their homes. Some are also hunted illegally.",
+ad:[["Swimmer","Unlike most cats, jaguars love water. They swim well and catch fish and caimans in rivers."],["Climber","Strong, short legs help jaguars climb trees and rest on branches."],["Night vision","They often hunt at dawn, dusk and night, because their eyes see well in dim light."]],
+facts:["Some jaguars are so dark that they look black. If you look closely, you can still see their spots!","Jaguars are the third-largest cats in the world, after tigers and lions.","Jaguars can swim across wide rivers."],
+qs:["How is a jaguar's coat useful?","Why are jaguars in danger?","How do jaguars mark their territory?"]},
+
+{id:"sloth",b:"rainforest",e:"🦥",n:"Three-toed sloth",t:"Herbivore",st:"Safe for now",where:"Rainforests of Central and South America",food:"Leaves",size:"About 60 cm long and 4 kg",life:"About 20–30 years",
+q:"Why do sloths move so slowly?",
+x:["Sloths eat mostly leaves. Leaves do not give them much energy, and they take a very long time to digest — sometimes weeks!","Because they get so little energy from their food, sloths must save as much as they can. Moving slowly uses less energy, so that is exactly what they do. Sloths also sleep for about 15 hours a day.","Being slow helps in another way, too. Predators such as jaguars and harpy eagles often spot prey when it moves. A slow sloth is hard to notice, which helps to keep it safe."],
+look:"Three-toed sloths have round heads, small ears and a dark stripe across their eyes that makes them look like they are smiling. They have long arms, shaggy grey-brown fur and three long claws on each hand.",
+home:"Three-toed sloths live high in the canopy of rainforests in Central and South America. They spend almost their whole lives in the trees, hanging from branches.",
+eat:"Sloths are herbivores and eat mostly leaves, especially from cecropia trees. Their stomachs have several parts, which help them break down tough leaves very slowly.",
+fam:"A mother sloth has one baby at a time. The baby clings to its mother's tummy for several months as she moves through the trees. It learns which leaves to eat by copying its mother.",
+danger:"Harpy eagles, jaguars and snakes hunt sloths. Sloths are most at risk when they climb down to the ground. Cutting down rainforests and building roads also puts them in danger.",
+ad:[["Hooked claws","Long, curved claws hook over branches, so sloths can hang upside down — even while asleep."],["Green fur","Tiny plants called algae grow in their fur and turn it green. This is camouflage among the leaves."],["Upside-down fur","Their fur grows from their tummy towards their back, so rain runs off when they hang upside down."],["Bendy neck","Three-toed sloths can turn their heads most of the way round to look for food."]],
+facts:["Sloths climb down from their tree only about once a week — to go to the toilet!","Sloths can hold their breath underwater for up to 40 minutes.","Moths, beetles and algae all live in sloth fur."],
+qs:["How is a sloth adapted to living upside down?","How do sloths stay safe from predators?","Why is a sloth's fur green?"]},
+
+{id:"tree-frog",b:"rainforest",e:"🐸",n:"Red-eyed tree frog",t:"Carnivore",st:"Safe for now",where:"Rainforests of Central America",food:"Insects such as crickets, flies and moths",size:"About 5–7 cm long",life:"About 5 years",
+q:"How does the red-eyed tree frog trick its predators?",
+x:["During the day, the red-eyed tree frog sleeps on the underside of a leaf. It tucks in its bright legs and closes its eyes. Only its green back shows, so it blends in perfectly with the leaf.","If a predator such as a snake or bird comes close, the frog suddenly opens its huge red eyes and shows its bright blue and orange body. This surprises the predator, which may stop for a moment.","That short moment gives the frog time to leap away to safety. Scientists call this trick ‘startle colouration’."],
+look:"Red-eyed tree frogs have bright green bodies, blue and yellow stripes on their sides, orange feet and huge red eyes. Their tummies are white.",
+home:"They live in rainforests in Central America and the north of South America, in countries such as Costa Rica and Panama. They live in trees near ponds and streams.",
+eat:"Red-eyed tree frogs are carnivores. At night, they catch insects such as crickets, flies and moths with their long, sticky tongues. Sometimes they eat smaller frogs.",
+fam:"In the rainy season, males call to attract females. The female lays a clump of jelly-covered eggs on a leaf that hangs over water. After about a week, the tadpoles hatch and drop into the water. They grow legs and lose their tails, then climb out as tiny froglets. This change is called metamorphosis.",
+danger:"Snakes, birds, bats, spiders and lizards eat red-eyed tree frogs. The frogs are also harmed when rainforests are cut down and when water becomes polluted.",
+ad:[["Sticky toes","Sticky pads on its toes help it cling to leaves and branches."],["Third eyelid","A see-through eyelid lets it keep watch while it rests."],["Eggs over water","Eggs are laid on leaves over water, so when the tadpoles hatch, they drop straight into the water below."]],
+facts:["Red-eyed tree frogs sleep in the day and hunt at night, so they are nocturnal.","If a snake attacks the eggs, the tadpoles can hatch early and escape into the water!","Frogs do not drink through their mouths. They soak up water through their skin."],
+qs:["What is the life cycle of a red-eyed tree frog?","How do tree frogs climb?","Why do frogs need clean water?"]},
+
+{id:"macaw",b:"rainforest",e:"🦜",n:"Scarlet macaw",t:"Herbivore",st:"Safe for now",where:"Rainforests of Central and South America",food:"Seeds, nuts, fruit and flowers",size:"About 85 cm long, including its tail",life:"More than 40 years",
+q:"How does a scarlet macaw's beak help it survive?",
+x:["The scarlet macaw has a large, curved beak that is very strong. It can crack open hard nuts and seeds that most other animals cannot open. This means it has food that few other animals can eat.","The beak is also like an extra hand. Macaws use it to grip branches as they climb through the trees.","Some of the seeds that macaws eat contain poisons. Macaws gather on riverbanks to eat clay. Scientists think the clay gives them salt, and it may also help to protect them from the poisons."],
+look:"Scarlet macaws are large parrots with bright red feathers, yellow and blue wings, and a long, pointed red-and-blue tail. They have a big curved beak and white skin around their eyes.",
+home:"Scarlet macaws live in the canopy of tropical rainforests in Central and South America, from Mexico down to Brazil. They nest in holes high up in old trees.",
+eat:"Scarlet macaws eat fruit, seeds, nuts, flowers and nectar. They often eat fruit before it is ripe, when it is still hard and other animals cannot eat it.",
+fam:"Macaws usually stay with the same partner for life. The female lays two or three eggs in a tree hole. The chicks hatch with no feathers and stay in the nest for about three months, while both parents feed them.",
+danger:"Eagles, hawks, monkeys and snakes may hunt macaws or eat their eggs. People are the biggest threat: forests are cut down, and some macaws are taken from the wild to be sold as pets.",
+ad:[["Gripping feet","Two toes point forwards and two point backwards, so a macaw can grip branches and hold food like a hand."],["Bright feathers","Red, yellow and blue feathers seem easy to spot, but they blend in with the colourful fruit and flowers of the canopy."],["Loud calls","Their loud calls help them find each other in the thick forest."]],
+facts:["Scarlet macaws can live for more than 40 years.","Macaws are clever and can learn to copy sounds.","Hundreds of macaws sometimes gather at the same riverbank to eat clay."],
+qs:["How do macaws use their feet?","Why do macaws eat clay?","Why are some macaws taken from the wild?"]},
+
+{id:"orangutan",b:"rainforest",e:"🦧",n:"Orangutan",t:"Omnivore",st:"Critically endangered",where:"Rainforests of Borneo and Sumatra, in Asia",food:"Mostly fruit, also leaves, bark and insects",size:"Males up to 1.5 m tall and 90 kg",life:"About 35–45 years",
+q:"Why do orangutans build a new nest every night?",
+x:["Orangutans spend nearly all their lives high up in the trees. Sleeping on the ground would be dangerous, so every evening they build a nest in the branches.","First, an orangutan finds a strong fork in a tree. Then, it bends and weaves branches together to make a platform. Finally, it adds soft leaves on top, like a mattress and pillow. On rainy nights, it may even hold a big leaf over its head like an umbrella!","Orangutans move around the forest looking for fruit, so they build a fresh nest wherever they end up. A new nest is also clean and free of bugs."],
+look:"Orangutans are great apes with long, shaggy reddish-orange hair. Their arms are very long. Adult males can grow large cheek pads and a throat pouch that helps them make loud calls.",
+home:"Orangutans only live on two islands in Asia: Borneo and Sumatra. They live in tropical rainforests and spend nearly all their time in the trees.",
+eat:"Orangutans eat mostly fruit, such as figs and durians. They also eat leaves, bark, flowers, honey and insects such as termites. They remember where fruit trees are and when the fruit will be ripe.",
+fam:"Orangutan mothers have one baby at a time, only about once every 6–8 years. This is the longest gap between babies of any mammal. The baby stays with its mother for about 7–8 years, learning which foods to eat and how to build nests.",
+danger:"Tigers and clouded leopards may hunt orangutans. But the biggest danger is people. Rainforests are being cut down for wood and to plant palm oil trees, so orangutans lose their homes and their food.",
+ad:[["Long arms","Their arms are longer than their legs — up to 2 m from fingertip to fingertip. This is perfect for swinging through trees."],["Hand-like feet","Their feet can grip like hands, so they can hold branches with all four limbs."],["Tool users","Orangutans use sticks as tools to get seeds out of fruit and honey out of nests."]],
+facts:["The name ‘orangutan’ comes from Malay words that mean ‘person of the forest’.","Orangutans are the largest animals that live in trees.","Orangutans share about 97% of their DNA with humans."],
+qs:["How do orangutan mothers teach their babies?","Why are orangutans critically endangered?","How do orangutans use tools?"]},
+
+{id:"gorilla",b:"rainforest",e:"🦍",n:"Western lowland gorilla",t:"Herbivore",st:"Critically endangered",where:"Rainforests and swamps of central Africa",food:"Leaves, stems, fruit, and sometimes ants and termites",size:"Males up to 1.8 m tall and about 180 kg",life:"About 35–40 years",
+q:"Why do gorillas live in groups?",
+x:["Western lowland gorillas live in family groups called troops. A troop is usually made of one large adult male, several females and their young.","The male is called a silverback, because the hair on his back turns silver as he grows older. He is the leader of the troop. He decides where the group will travel, eat and sleep. If danger comes, he stands up, roars and beats his chest. This frightens away predators, so the troop stays safe.","Living in a group also helps the young gorillas. They learn from the adults which plants to eat and how to build nests. As a result, they have a better chance of surviving."],
+look:"Gorillas are the largest apes in the world. Western lowland gorillas have black or brownish-grey hair, a large head, a broad chest and long, strong arms. Adult males are about twice as heavy as females.",
+home:"Western lowland gorillas live in rainforests and swamps in central Africa, in countries such as Gabon, Cameroon, the Republic of the Congo and the Central African Republic.",
+eat:"Gorillas eat mostly plants: leaves, stems, shoots, fruit and bark. Lowland gorillas eat lots of fruit when it is in season, and sometimes ants and termites too. Because their food is so juicy, they rarely need to drink.",
+fam:"A baby gorilla weighs only about 2 kg when it is born. It rides on its mother's back and stays close to her for about three to four years. The silverback is often gentle and playful with the young.",
+danger:"Leopards sometimes attack gorillas. But people are the biggest threat. Gorillas are hunted illegally, their forests are being cut down, and they can catch deadly diseases such as Ebola.",
+ad:[["Strong arms","Long, powerful arms let gorillas climb trees and walk on their knuckles."],["Big jaws","Strong jaws and teeth help them chew tough stems and leaves."],["Nest builders","Every night, gorillas build a nest of leaves on the ground or in a tree to sleep in."]],
+facts:["Every gorilla has its own nose print, a bit like a fingerprint.","Gorillas share about 98% of their DNA with humans.","Gorillas have been seen using sticks to test how deep water is."],
+qs:["What does a silverback do?","How do baby gorillas learn?","Why are gorillas critically endangered?"]},
+
+{id:"howler",b:"rainforest",e:"🐒",n:"Howler monkey",t:"Herbivore",st:"Some kinds at risk",where:"Rainforests of Central and South America",food:"Leaves, fruit and flowers",size:"About 60 cm long, plus a tail just as long; 4–10 kg",life:"About 15–20 years",
+q:"Why do howler monkeys howl?",
+x:["Howler monkeys are the loudest land animals in the Americas. Their howls can be heard up to 5 km away through the rainforest!","Howler monkeys live in groups called troops. Every morning and evening, the troop howls together. This tells other troops, ‘This is our part of the forest — stay away!’ As a result, troops do not need to fight over food and space, which saves energy.","Howler monkeys can be so loud because they have a large, hollow bone in their throat. It works like a speaker, making their calls much louder."],
+look:"Mantled howler monkeys have black fur with a fringe of long golden-brown hair along their sides, like a cloak. They have bare black faces, a thick neck and a long tail.",
+home:"Howler monkeys live high in the canopy of rainforests in Central and South America, in countries such as Costa Rica, Panama and Ecuador. They rarely come down to the ground.",
+eat:"Howler monkeys are herbivores and eat mostly leaves. They also eat fruit, flowers and buds. They choose young, soft leaves, because these are easier to digest.",
+fam:"A troop has about 10–20 monkeys. A baby clings to its mother's tummy at first, then rides on her back. It stays close to her for about a year.",
+danger:"Harpy eagles, jaguars and snakes may hunt howler monkeys. Forest clearing, hunting and diseases such as yellow fever are big threats.",
+ad:[["Gripping tail","Their tail can hold onto branches like an extra hand. The underside has bare skin for better grip."],["Slow and steady","Leaves give little energy, so howlers rest for most of the day."],["Leaf-loving stomach","Their gut helps them break down tough leaves that many other monkeys cannot eat."]],
+facts:["Howler monkeys sleep or rest for up to 15 hours a day.","Their tail is strong enough to hold up their whole body.","Howler monkeys help to plant the rainforest by spreading seeds in their dung."],
+qs:["How do howler monkeys use their tails?","Why do howler monkeys rest so much?","How do howler monkeys help the rainforest?"]},
+
+{id:"anaconda",b:"rainforest",e:"🐍",n:"Green anaconda",t:"Carnivore",st:"Safe for now",where:"Swamps and rivers of South America",food:"Fish, birds, turtles, capybaras and caimans",size:"Usually up to about 5 m long; can weigh over 70 kg",life:"About 10 years",
+q:"How do green anacondas catch their prey?",
+x:["The green anaconda is the heaviest snake in the world. It is not venomous. Instead, it is a constrictor, which means it squeezes its prey.","Anacondas spend most of their time in water. Their eyes and nostrils are on the top of their heads, so they can see and breathe while the rest of their body is hidden underwater. They wait very still until an animal comes to drink.","Then, the anaconda strikes. It grabs the prey with its jaws and wraps its strong body around it. Each time the animal breathes out, the snake squeezes tighter, until the animal cannot breathe.","Finally, the anaconda swallows its meal whole, head-first. Its jaws can stretch very wide, so it can swallow animals much bigger than its own head."],
+look:"Green anacondas are huge, thick snakes with olive-green skin covered in black oval spots. Females are much bigger than males.",
+home:"Green anacondas live in the swamps, marshes and slow-moving rivers of tropical South America, especially around the Amazon and Orinoco rivers.",
+eat:"Anacondas are carnivores. They eat fish, birds, turtles, capybaras, deer and even caimans.",
+fam:"Unlike most snakes, anacondas do not lay eggs. The babies grow inside their mother and are born alive. A female can have 20–40 babies at once. The babies are about 60 cm long and look after themselves straight away.",
+danger:"Adult anacondas have few predators, but young ones may be eaten by caimans, jaguars and birds. People sometimes kill anacondas because they are scared of them, and their wetland homes are being damaged.",
+ad:[["Camouflage","Olive-green skin with dark spots helps it hide in muddy water and plants."],["Stretchy jaws","Its jaws are joined by stretchy parts, so it can open its mouth very wide."],["Big meals, long rests","After a big meal, an anaconda may not need to eat again for weeks."]],
+facts:["Anacondas are slow on land, but fast and graceful in water.","An anaconda smells using its forked tongue.","Green anacondas can stay underwater for about 10 minutes."],
+qs:["How is an anaconda adapted to living in water?","How are anaconda babies born?","Why do anacondas not need to eat very often?"]},
+
+{id:"leafcutter-ant",b:"rainforest",e:"🐜",n:"Leafcutter ant",t:"Fungus farmer",st:"Common",where:"Rainforests of Central and South America",food:"Fungus that they grow on leaves",size:"Workers up to about 1.5 cm long; the queen is bigger",life:"Workers live a few months; queens more than 10 years",
+q:"How do leafcutter ants grow their own food?",
+x:["Leafcutter ants are farmers! They do not eat the leaves they cut. Instead, they use them to grow a special fungus, which is their food.","First, worker ants climb plants and cut pieces of leaf with their sharp jaws. They carry the leaf pieces back to their nest, holding them above their heads.","Next, inside the nest, smaller ants chew the leaves into a mushy paste. They spread the paste in underground gardens and plant tiny pieces of fungus in it.","As a result, the fungus grows, and the ants eat it. The ants look after their gardens carefully, removing waste and bad mould, so the fungus stays healthy."],
+look:"Leafcutter ants are reddish-brown insects with six legs, three body parts and spines on their backs. The workers come in many different sizes. The queen is the biggest ant in the colony.",
+home:"Leafcutter ants live in rainforests and other warm places in Central and South America. Their nests are underground and can be enormous, with hundreds of rooms and tunnels. Their digging mixes the soil and adds goodness to it, which helps plants to grow.",
+eat:"Leafcutter ants eat the fungus they grow. Each colony grows its own fungus. When a young queen leaves to start a new colony, she carries a small piece of fungus with her.",
+fam:"A colony begins with one queen, who lays all the eggs. The eggs hatch into larvae, which become pupae and then adult ants. A big colony can have millions of ants.",
+danger:"Birds, lizards, armadillos and anteaters eat leafcutter ants. Tiny flies attack them too, so small ants often ride on top of the leaf pieces to guard the carriers.",
+ad:[["Super strong","A leafcutter ant can carry a leaf piece many times heavier than itself."],["Different jobs","Ants of different sizes do different jobs: big soldiers guard the nest, medium ants cut leaves and tiny ants care for the garden."],["Ant highways","Ants follow scent trails, making busy paths through the forest."]],
+facts:["After humans, leafcutter ants form some of the biggest and most complicated animal societies on Earth.","A queen can lay millions of eggs in her lifetime.","Leafcutter ants were farming fungus millions of years before humans started farming."],
+qs:["What jobs do different leafcutter ants do?","How do leafcutter ants help the rainforest?","How do ants find their way back to the nest?"]},
+
+{id:"morpho",b:"rainforest",e:"🦋",n:"Blue morpho butterfly",t:"Herbivore",st:"Common",where:"Rainforests of Central and South America",food:"Caterpillars eat leaves; adults drink juice from rotting fruit",size:"Wings up to about 15 cm wide",life:"Adults live about 2–3 weeks",
+q:"How does a blue morpho butterfly change during its life?",
+x:["The blue morpho goes through a big change called metamorphosis. Its life cycle has four stages.","First, a female lays tiny pale green eggs on a leaf. Next, a caterpillar hatches. It eats leaves and grows quickly, shedding its skin several times because it gets too big for it.","Then, the caterpillar hangs from a twig and turns into a chrysalis. Inside, its body completely changes. Finally, after a few weeks, an adult butterfly comes out, pumps liquid into its wings to open them, and flies away.","The whole life cycle takes about four months, but the adult butterfly only lives for a few weeks."],
+look:"The blue morpho is one of the largest butterflies in the world. The tops of its wings are a shiny, bright blue with black edges. The undersides are brown, with spots that look like eyes.",
+home:"Blue morphos live in rainforests in Central and South America. Adults usually fly in the understorey and near the forest floor, but sometimes fly up to the canopy.",
+eat:"Caterpillars eat leaves from plants in the pea family. Adult butterflies do not eat leaves. They drink juice from rotting fruit, tree sap and mushrooms, using a long tongue like a straw, called a proboscis.",
+fam:"Females lay their eggs one at a time on the leaves of plants that their caterpillars can eat. The caterpillars are red-brown with bright patches, which warns birds that they might taste bad. When frightened, they can give off a smell that predators do not like.",
+danger:"Birds such as jacamars and flycatchers hunt blue morphos. When forests are cut down, the butterflies lose the plants they need. Some are caught and sold because people like their beautiful wings.",
+ad:[["Flash and vanish","When it flaps its wings, the blue tops and brown undersides make it seem to flash and disappear, which confuses predators."],["Eyespots","Spots like eyes on the undersides may scare predators or make them attack the wrong part."],["Tasting feet","Butterflies taste with their feet, which helps them find food and the right plants for their eggs."]],
+facts:["The blue colour is not like paint. Tiny scales on the wings bounce light in a special way, which makes them shine blue.","When a blue morpho closes its wings, it almost disappears against the forest.","Butterflies cannot fly when they are too cold, so they warm up by sitting in the sun."],
+qs:["How do blue morphos escape predators?","How do caterpillars and adult butterflies eat differently?","Why are blue morpho wings so shiny?"]}
+);
+const ADAPT={
+"elephant":[
+["b","Trunk","An elephant's trunk is its nose and top lip joined together, and it has about 40,000 muscles. This means it can breathe, smell, drink, grab food and greet other elephants all with one body part. To drink, an elephant sucks water into its trunk, then squirts it into its mouth."],
+["b","Huge ears","Elephant ears are thin and full of blood vessels. When the elephant flaps them, the air cools the blood inside, so the whole body cools down. Big ears also help elephants hear sounds from far away."],
+["b","Tusks","Tusks are very long front teeth that keep growing all through an elephant's life. Elephants use them to dig for water and salt, strip bark off trees and defend themselves. Most elephants use one tusk more than the other, just like people are left- or right-handed."],
+["b","Wrinkly skin","An elephant's skin is covered in thousands of cracks and wrinkles. These hold water and mud, so the skin stays wet and cool for much longer than smooth skin would."],
+["b","Padded feet","A thick, spongy pad inside each foot spreads out the elephant's huge weight. This means it can walk quietly without sinking into soft ground. Elephants can even feel rumbles from other elephants through their feet."],
+["h","Mud and dust baths","Elephants spray themselves with water, mud and dust. When it dries, the coating works like sunscreen and insect spray, so their skin is protected from the sun and from biting bugs."],
+["h","Remembering water","The oldest female, called the matriarch, remembers where to find water in the dry season, sometimes from many years before. As a result, she can lead the herd to water during a drought, which helps the whole family survive."]],
+"lion":[
+["b","Sandy fur","A lion's fur is the same colour as dry savanna grass. This camouflage means it can creep close to prey without being seen."],
+["b","Hidden claws","Lions keep their claws pulled back inside their paws when they walk, so the claws stay sharp. When a lion attacks, the claws slide out to grip its prey."],
+["b","Teeth and jaws","Lions have long, pointed canine teeth, about 7 cm long, for gripping prey. Their back teeth are sharp like scissors, so they can slice through meat. Their tongue is rough, which helps them scrape meat off bones."],
+["b","Night vision","A lion's eyes have a special shiny layer at the back that bounces light around. This means lions can see well in the dark, when many of their prey cannot."],
+["b","Mane","A male lion's thick mane helps to protect his neck when he fights. A dark, full mane also shows other lions that he is healthy and strong."],
+["h","Hunting as a team","The lionesses in a pride work together to surround prey. This means they can catch large animals, such as buffalo, that one lion could not catch alone."],
+["h","Resting in the heat","Lions rest for up to 20 hours a day, often in the shade. They save their energy for hunting at night and at dawn, when it is cooler."],
+["h","Roaring","Lions roar to tell other lions where their territory is. A roar can be heard up to 8 km away, so other prides know to keep out without needing to fight."]],
+"giraffe":[
+["b","Long neck","A giraffe's long neck lets it reach leaves high in the trees that other animals cannot reach. Even so, its neck has only seven bones — each one is just very long."],
+["b","Long legs","A giraffe's legs are about 1.8 m long, taller than most adults! Long legs help it take huge strides, run at about 50 km per hour and give a powerful kick to a predator."],
+["b","Long, dark tongue","Its tongue is about 50 cm long and can wrap around branches to pull off leaves between sharp thorns. The tongue is dark purple, which scientists think helps protect it from sunburn."],
+["b","Thick, sticky spit","Giraffes have very thick saliva. It coats any thorns they swallow, which helps to protect their mouths and throats."],
+["b","Strong heart and special blood vessels","A giraffe's heart is very big and strong, so it can pump blood all the way up to its brain. Special valves in its neck stop too much blood rushing to its head when it bends down to drink."],
+["b","Patchy coat","The brown patches help giraffes blend in with the shadows under trees. Scientists also think the patches help them lose heat, because there are lots of blood vessels under each patch."],
+["h","Lookout","Because giraffes are so tall, they can spot predators from far away. Zebras and antelopes often stay near giraffes, because when giraffes run, they know danger is coming."],
+["h","Short naps","Giraffes sleep for only a short time each day, often in quick naps. This means they spend less time lying down, when they are in danger from predators."]],
+"zebra":[
+["b","Stripes","Scientists think stripes help zebras in several ways: they stop biting flies landing, they confuse predators when the herd runs, and they may help zebras keep cool."],
+["b","Eyes on the sides","A zebra's eyes are on the sides of its head, so it can see almost all the way around without turning. This means it can spot a lion creeping up from behind."],
+["b","Moving ears","Zebras can turn their ears in different directions. This helps them hear where a sound is coming from, so they can tell where danger is."],
+["b","Grinding teeth","Grass is tough and wears teeth down. A zebra's teeth keep pushing up as they wear away, so it can keep chewing grass all its life."],
+["b","Strong legs and hooves","Zebras can run at about 55 km per hour and zigzag to escape predators. Their hard hooves can give a kick strong enough to injure a lion."],
+["h","Living in a herd","Zebras live in big herds, so there are always lots of eyes and ears watching for danger. When one zebra barks a warning, the whole herd runs."],
+["h","Migration","In the dry season, zebras walk hundreds of kilometres to find fresh grass and water. This means they always have enough food, even when their usual area dries up."],
+["h","Grooming","Zebras nibble each other's necks and backs. This removes insects and dirt, and it helps them stay friends within the group."]],
+"hippo":[
+["b","Eyes, ears and nostrils on top","These are all on the top of a hippo's head. This means it can see, hear and breathe while nearly all of its body stays cool underwater."],
+["b","Closing ears and nostrils","When a hippo goes underwater, its ears and nostrils close tightly. This stops water getting in, and it can stay under for about 5 minutes."],
+["b","Natural sunscreen","A hippo's skin oozes a reddish, oily liquid. It protects the skin from sunburn and stops it drying out, and it may help to fight germs."],
+["b","Heavy bones","Hippos have very heavy bones, so they sink instead of floating. This means they can walk or bounce along the bottom of rivers and lakes."],
+["b","Huge mouth","A hippo can open its mouth very wide, and its long tusk-like teeth can grow to about 50 cm. It uses them to fight and to scare off enemies, not to eat."],
+["h","Water by day, grass by night","Hippos rest in water during the hot day and come out at night when it is cooler. This saves water and energy and protects their skin."],
+["h","Hippo paths","Every night, hippos walk the same paths from the water to the grass. Over time, these paths become deep tracks, which help hippos find their way in the dark."]],
+"cheetah":[
+["b","Bendy spine","A cheetah's spine stretches and curls like a spring as it runs. This makes each stride about 7 m long, so the cheetah covers ground very quickly."],
+["b","Gripping claws","Unlike most cats, a cheetah cannot fully pull in its claws. They grip the ground like the spikes on running shoes, which helps it speed up and turn."],
+["b","Long tail","Its long tail works like the rudder on a boat. It helps the cheetah balance and change direction quickly when chasing prey that zigzags."],
+["b","Big nostrils, lungs and heart","Large nostrils, lungs and a strong heart take in and move lots of oxygen around the body. This means the cheetah's muscles have enough energy for a fast sprint."],
+["b","Light, slim body","A cheetah is much lighter than a lion or a leopard. Less weight means it can speed up faster, but it also means it is not strong enough to fight bigger predators."],
+["b","Tear marks and sharp eyes","The black lines under its eyes may cut down glare from the sun. Cheetahs have excellent eyesight, so they can spot prey from far away across open grassland."],
+["h","Hunting in the daytime","Lions and hyenas mostly hunt at night. Cheetahs usually hunt in the day, so they are less likely to meet these bigger predators, which might steal their food."],
+["h","Using lookouts","Cheetahs climb termite mounds and fallen trees to get a better view. This helps them spot prey and watch out for danger."]],
+"rhino":[
+["b","Horns","Rhino horns are made of keratin, the same material as your fingernails. Rhinos use them to defend themselves and their calves, and to dig for water and roots."],
+["b","Thick skin","A rhino's skin can be up to about 5 cm thick in places. It works like armour, protecting the rhino from thorns and from other rhinos' horns."],
+["b","Wide lips","The white rhino has a wide, flat mouth. This means it can crop short grass close to the ground, a bit like a lawnmower."],
+["b","Super hearing and smell","Rhinos cannot see well, but they can turn their ears in different directions and have a powerful sense of smell. This helps them notice danger before it gets close."],
+["h","Wallowing in mud","Rhinos roll in mud to cool down. The dried mud protects their skin from sunburn and helps get rid of ticks and biting insects."],
+["h","Dung piles","Rhinos leave their dung in the same places, called middens. The smell tells other rhinos who lives nearby, so they can avoid fights."],
+["h","Bird helpers","Oxpecker birds ride on rhinos and eat ticks off their skin. The birds also make loud calls when danger is near, which warns the rhino."]],
+"vulture":[
+["b","Bald head","Vultures have very few feathers on their heads and necks. This means they stay cleaner when they push their heads into a carcass, so germs are less likely to grow."],
+["b","Super-strong stomach","A vulture's stomach acid is so strong that it kills most germs in rotting meat. As a result, vultures can eat food that would make other animals very ill."],
+["b","Long, wide wings","Their huge wings let them ride on rising columns of warm air, called thermals. This means they can soar for hours while hardly flapping, which saves energy."],
+["b","Sharp eyesight","Vultures can spot a carcass from very high in the sky. This helps them find food across the huge savanna."],
+["b","Hooked beak","A strong, hooked beak lets them tear through skin and pull meat off bones."],
+["h","Watching each other","When one vulture drops down to food, others nearby see it and follow. This means lots of vultures find the food quickly."],
+["h","Big meals","Vultures can eat a lot in one go, because they do not know when they will find food again. Then they can go several days without eating."],
+["h","Sunbathing","Vultures often stand with their wings spread out in the sun. This warms them up and dries their feathers, and scientists think it may also help kill germs."]],
+"dung-beetle":[
+["b","Shovel-like legs","Dung beetles have wide, spiky front legs. They use them like shovels to dig and to shape dung into balls."],
+["b","Super strength","Some dung beetles can push balls many times heavier than their own bodies. This means they can move large amounts of food and quickly bury it."],
+["b","Smelling antennae","Their antennae can smell fresh dung from far away. As a result, they often arrive within minutes of an animal leaving its dung."],
+["b","Hard shell","Hard wing cases cover and protect the delicate flying wings underneath, so the beetle can dig in dirt and dung without damaging them."],
+["h","Rolling away fast","Other beetles may try to steal a dung ball. Rollers push their ball away from the dung pile in a straight line, which is the quickest way to escape thieves."],
+["h","Using the stars","Some dung beetles use the light of the Milky Way to roll their ball in a straight line at night."],
+["h","The ball dance","A dung beetle climbs on top of its ball and turns around to find its direction. On very hot days, standing on the ball also cools its feet on the hot sand!"]],
+"warthog":[
+["b","Knee pads","Warthogs have thick, hard pads of skin on their front knees. This means they can kneel down to eat short grass without hurting themselves."],
+["b","Tusks","Warthogs have two pairs of tusks. They use them to dig for roots and to defend themselves against predators."],
+["b","Face bumps","The ‘warts’ on a warthog's face are thick bumps of skin. They help to protect its face when males fight each other."],
+["b","Digging snout","A tough, flat snout lets warthogs dig up roots and bulbs. This is important in the dry season, when there is little grass."],
+["h","Backwards into burrows","Warthogs shelter in old aardvark burrows. Adults go in backwards, so their sharp tusks face out at any predator that tries to follow."],
+["h","Mud baths","Rolling in mud keeps warthogs cool on hot days and protects their skin from insects."],
+["h","Tails up","When warthogs run, they hold their tails up like flags. This may help piglets follow their mother through long grass."]],
+
+"polar-bear":[
+["b","Blubber","Under its skin, a polar bear has a layer of fat called blubber, up to 10 cm thick. It keeps the bear warm and stores energy for times when food is hard to find."],
+["b","Two layers of fur","Short, thick under-fur traps warm air next to the skin. Long, oily outer hairs keep out water and wind, so the bear stays warm and dry."],
+["b","Black skin","Under its white fur, a polar bear's skin is black. Dark colours soak up heat from the sun, so this helps the bear stay warm."],
+["b","Huge paws","A polar bear's paws can be about 30 cm wide. They spread its weight so it does not crack thin ice, and work like paddles when it swims. Small bumps and fur on the pads stop it slipping."],
+["b","Small ears and tail","Polar bears have small ears and a short tail. This means less heat escapes from their bodies."],
+["b","Super sense of smell","A polar bear can smell a seal from about 1 km away, even if the seal is under the ice or snow."],
+["h","Waiting at breathing holes","A polar bear may wait very still beside a seal's breathing hole for hours. When the seal comes up for air, the bear grabs it."],
+["h","Snow dens","A pregnant female digs a den in the snow. The den protects her tiny cubs from the freezing cold and wind all winter."]],
+"arctic-fox":[
+["b","Changing coat","The fox's fur is white in winter and brown or grey in summer. This means it is camouflaged all year round."],
+["b","Warmest coat","In winter, its thick fur is one of the warmest coats of any animal. The fox does not even start to shiver until it is about −70°C!"],
+["b","Small ears, nose and legs","Short ears, a short nose and short legs lose less heat than long ones, so the fox stays warmer."],
+["b","Furry, warm feet","Fur on the bottom of its paws keeps its feet warm and stops it slipping. Its body also sends warm blood to its paws, so they do not freeze."],
+["b","Bushy tail","The fox curls its long, fluffy tail around its body and face like a scarf when it sleeps. It also helps the fox balance."],
+["b","Super hearing","Arctic foxes can hear lemmings moving under the snow. This helps them find food even when they cannot see it."],
+["h","Pouncing","When it hears a lemming, the fox leaps high and dives head-first into the snow to catch it."],
+["h","Storing food","In summer, Arctic foxes bury extra food, such as eggs and lemmings. In winter, when food is hard to find, they dig it up and eat it."],
+["h","Following polar bears","Arctic foxes sometimes follow polar bears and eat their leftovers. This gives them food when lemmings are hard to find."]],
+"ringed-seal":[
+["b","Blubber","A thick layer of fat called blubber keeps the seal warm in the freezing water. It also helps the seal float and stores energy."],
+["b","Strong claws","Ringed seals have strong, thick claws on their front flippers. They use them to scratch breathing holes in the ice and keep them open all winter."],
+["b","Sensitive whiskers","Their whiskers can feel tiny movements in the water. This means seals can find fish in the dark under the ice."],
+["b","Streamlined body","A smooth, round body moves easily through the water, so the seal can swim fast and save energy."],
+["b","Big eyes","Large eyes help the seal see in the dim light under the ice."],
+["h","Breathing holes","A seal looks after several breathing holes at the same time. This means it always has somewhere to come up for air, and it can escape if a polar bear is waiting at one."],
+["h","Snow lairs","Mothers dig snow caves on top of the ice to hide their pups. The lair keeps the pup warm and hidden from polar bears."],
+["h","Long dives","A ringed seal can stay underwater for about 45 minutes, so it can hunt for a long time before coming up to breathe."]],
+"snowy-owl":[
+["b","Feathery feet","Thick feathers cover a snowy owl's feet like slippers. This keeps its toes warm on the frozen ground."],
+["b","Thick feathers","Snowy owls have more feathers than most owls, which makes them heavy for an owl. The thick feathers trap warm air and keep out the cold."],
+["b","White feathers","White feathers are camouflage against the snow, so prey and predators find it hard to see the owl."],
+["b","Super hearing","Snowy owls have amazing hearing. They can hear lemmings moving under the snow, even when they cannot see them."],
+["b","Silent wings","Soft, fringed edges on their feathers mean they fly almost silently, so prey does not hear them coming."],
+["h","Hunting in the daytime","In the Arctic summer, the sun does not set, so snowy owls hunt in daylight. This means they can find enough food."],
+["h","Following the food","Snowy owls move to wherever there are lots of lemmings. In years with plenty of lemmings, they lay more eggs, so more chicks can be fed."],
+["h","Pellets","Owls swallow small prey whole. Later, they cough up the bones and fur they cannot digest as a ball called a pellet."]],
+"reindeer":[
+["b","Changing hooves","In summer, the pads of their hooves are soft and spongy for walking on boggy ground. In winter, the pads shrink and the hard edges grip the ice and dig through the snow."],
+["b","Warming nose","A reindeer's nose warms up freezing air before it reaches the lungs. This means the reindeer does not lose too much heat when it breathes."],
+["b","Hollow-hair coat","The outer hairs of a reindeer's coat are hollow and filled with air. This keeps the reindeer very warm and helps it float when it swims across rivers."],
+["b","Eyes that change colour","Reindeer eyes are golden in summer and turn blue in winter. Scientists think this helps them see better in the long, dark Arctic winter."],
+["b","Antlers","Both males and females grow antlers. Males lose theirs in late autumn, but females keep theirs through winter. This helps the females protect the food they have dug up."],
+["h","Migration","Some herds walk thousands of kilometres every year to find food. This means they always move to places where there is plenty to eat."],
+["h","Smelling lichen","Reindeer can smell lichen hidden under the snow. This tells them exactly where to dig."],
+["h","Living in herds","Living in big herds helps reindeer stay safe from wolves, because there are more eyes to spot danger."]],
+"arctic-wolf":[
+["b","White coat","Arctic wolves have white fur that blends in with the snow. This means they can get closer to their prey without being seen."],
+["b","Two layers of fur","A thick under-layer traps warm air, and longer outer hairs keep out wind and snow. In winter, the coat gets even thicker."],
+["b","Short ears and muzzle","Arctic wolves have shorter ears, noses and legs than other wolves. Less of their body sticks out, so they lose less heat."],
+["b","Furry paws","Fur between their toe pads helps them grip the ice and keeps their feet warm."],
+["b","Strong jaws","Powerful jaws and 42 sharp teeth let Arctic wolves catch large prey and crunch through bones."],
+["h","Hunting in packs","Wolves work together to chase and surround prey. This means they can catch big animals such as musk oxen, which one wolf could not catch."],
+["h","Travelling far","Food is spread out across the Arctic, so wolf packs travel huge distances to find it."],
+["h","Feasting","After a big catch, a wolf can eat about 9 kg of meat at once. This means it can survive for several days until the next meal."]],
+"beluga":[
+["b","Melon","The round bump on a beluga's forehead is called a melon. It can change shape to aim the beluga's sounds, which helps with echolocation."],
+["b","Echolocation","Belugas send out clicks, which bounce off objects and come back as echoes. This lets them find food and breathing holes in dark or murky water."],
+["b","No back fin","Most whales have a tall fin on their back, but belugas only have a low ridge. This means they can swim easily under the sea ice without getting hurt."],
+["b","Thick blubber","A layer of blubber up to about 15 cm thick keeps belugas warm in the icy water."],
+["b","Bendy neck","The bones in a beluga's neck are not joined together, so it can turn its head. This helps it look for food and avoid obstacles."],
+["b","White skin","Adult belugas are white, which may help them hide from polar bears and killer whales among the ice."],
+["h","Living in pods","Belugas live and travel in groups. They call to each other to stay together, find food and warn of danger."],
+["h","Changing skin","Every summer, belugas swim into shallow river mouths and rub against gravel to scrape off old skin. This helps them grow fresh, new skin."]],
+"arctic-hare":[
+["b","Snowshoe feet","Arctic hares have large, furry back feet. These spread their weight, so they do not sink into the snow."],
+["b","Thick fur","Their thick, soft fur traps warm air close to the body, so they can stay warm without hibernating."],
+["b","Short ears","Arctic hares have shorter ears than most hares. This means less heat escapes from their bodies."],
+["b","Sharp teeth","Strong, sharp front teeth let them bite through frozen plants and woody twigs."],
+["b","White coat","Their fur is white in winter, which helps them hide in the snow from predators."],
+["h","Huddling","In the coldest weather, Arctic hares huddle together in groups. Sharing body heat helps them stay warm."],
+["h","Snow shelters","Arctic hares dig hollows in the snow to rest in. The snow traps heat and blocks the freezing wind."],
+["h","Hopping and lookout","When they are scared, Arctic hares can hop on their back legs like a kangaroo and run at about 60 km per hour. They also stand up tall to look out for danger."]],
+"musk-ox":[
+["b","Super wool","Musk oxen have a soft under-wool called qiviut. It is much warmer than sheep's wool, so they stay warm even in the coldest winter."],
+["b","Long outer hair","Long outer hair hangs almost to the ground like a skirt. It keeps out wind, rain and snow."],
+["b","Wide hooves","Wide, sharp hooves help musk oxen walk on snow and ice, and dig through snow to find plants."],
+["b","Curved horns","Both males and females have strong, curved horns. They use them to defend themselves and their calves."],
+["b","Small ears and tail","Their ears and tails are small and hidden in thick fur, so they lose less heat."],
+["h","Defensive circle","When wolves attack, the adults form a circle with their horns facing out and the calves safely in the middle."],
+["h","Saving energy","In winter, musk oxen move as little as possible. This saves energy when food is hard to find."],
+["h","Choosing feeding places","In winter, they feed where the wind has blown the snow thin. This means they do not have to dig as far to reach plants."]],
+"arctic-tern":[
+["b","Long, pointed wings","Arctic terns have long, thin wings. These let them glide and fly very long distances without getting tired."],
+["b","Light body","An Arctic tern weighs only about 100 g, which is about the same as a bar of soap. A light body takes less energy to keep in the air."],
+["b","Waterproof feathers","Terns spread oil from a special gland over their feathers. This keeps them waterproof when they dive into the sea."],
+["b","Sharp beak","A thin, pointed red beak is perfect for grabbing slippery fish."],
+["h","Migration","Arctic terns fly between the Arctic and the Antarctic every year, so they get two summers. This gives them more daylight to find food than any other animal."],
+["h","Following the wind","Terns do not fly in a straight line. They follow winds that push them along, which saves energy."],
+["h","Hover and dive","Terns flap their wings fast to hover in one place above the water. When they see a fish, they plunge in to catch it."],
+["h","Dive-bombing","Arctic terns attack anything that comes near their nest, even people. This helps to protect their eggs and chicks."]],
+
+"jaguar":[
+["b","Rosette spots","A jaguar's spots, called rosettes, look like the patches of light and shadow on the forest floor. This means prey cannot see it hiding."],
+["b","Powerful bite","Jaguars have the strongest bite of any big cat for their size. They can bite through turtle shells and the tough skin of caimans."],
+["b","Strong, short legs","Short, muscly legs make jaguars excellent climbers and swimmers, and give them power to pounce."],
+["b","Night vision","Like other cats, jaguars have a shiny layer at the back of their eyes. This helps them see well in the dim light of the rainforest and at night."],
+["b","Swimming body","Unlike most cats, jaguars are strong swimmers. This means they can hunt fish, turtles and caimans in rivers."],
+["h","Ambush hunting","Jaguars hide and wait, then pounce by surprise. This saves energy compared with a long chase."],
+["h","Marking territory","Jaguars scratch trees and leave their scent to mark their territory. This warns other jaguars to stay away."],
+["h","Hunting near water","Jaguars often hunt along rivers, where many animals come to drink."]],
+"sloth":[
+["b","Hooked claws","Long, curved claws hook over branches. Sloths can hang upside down without using much energy, even while they sleep."],
+["b","Green fur","Tiny plants called algae grow in the grooves of their fur, turning it green. This helps sloths blend in with the leaves."],
+["b","Upside-down fur","Sloth fur grows from the tummy towards the back. This means rain runs off when they hang upside down."],
+["b","Slow body","A sloth's body works very slowly and uses very little energy. This means it can survive on leaves, which give hardly any energy."],
+["b","Bendy neck","Three-toed sloths can turn their heads most of the way round. This lets them look for leaves without moving their bodies."],
+["b","Long arms for swimming","Sloths are surprisingly good swimmers. Their long arms pull them through the water, and they can hold their breath for up to 40 minutes."],
+["h","Moving slowly","Moving slowly saves energy and makes sloths hard for predators to notice, because many predators spot prey when it moves."],
+["h","Sleeping a lot","Sloths sleep or rest for about 15 hours a day, which helps them save even more energy."],
+["h","Weekly toilet trip","Sloths climb down to go to the toilet only about once a week. Coming down less often means less time in danger on the ground."]],
+"tree-frog":[
+["b","Green skin","The frog's green back matches the leaves, so it is hard to see when it sleeps."],
+["b","Startle colours","Hidden bright red eyes, blue sides and orange feet are flashed suddenly when a predator comes close. This surprise gives the frog time to escape."],
+["b","Sticky toe pads","Sticky pads on its toes help the frog cling to leaves and branches, even upside down."],
+["b","See-through eyelid","A see-through third eyelid covers its eyes while it rests. This means it can still watch for danger."],
+["b","Big eyes","Its large eyes help it see in the dark, so it can hunt insects at night."],
+["h","Sleeping under leaves","During the day, the frog sleeps on the underside of a leaf with its bright parts tucked away. This keeps it hidden."],
+["h","Eggs over water","Females lay eggs on leaves that hang over water. When the tadpoles hatch, they drop straight into the water below."],
+["h","Hatching early","If a snake or wasp attacks the eggs, the tadpoles can hatch early and drop into the water to escape."]],
+"macaw":[
+["b","Strong, curved beak","A macaw's beak is strong enough to crack open very hard nuts and seeds. This means it can eat food that few other animals can open."],
+["b","Gripping feet","Two toes point forwards and two point backwards. This means a macaw can grip branches tightly and hold food like a hand."],
+["b","Strong tongue","Macaws have a dry, muscly tongue. They use it to turn seeds around in their beak and get out the part they want to eat."],
+["b","Bright feathers","Red, yellow and blue feathers blend in with the colourful fruit and flowers of the canopy. Bright colours also help macaws find a partner."],
+["h","Eating clay","Macaws gather on riverbanks to eat clay. Scientists think the clay gives them salt and may protect them from poisons in some seeds."],
+["h","Living in flocks","Macaws live in pairs and flocks. More birds means more eyes to spot predators."],
+["h","Loud calls","Their loud calls carry through the thick forest. This helps macaws find their partners and flocks."],
+["h","Eating unripe fruit","Macaws eat fruit before it is ripe. This means they get the food before other animals can."]],
+"orangutan":[
+["b","Long arms","An orangutan's arms are longer than its legs — up to 2 m from fingertip to fingertip. This is perfect for reaching and swinging between branches."],
+["b","Hook-like hands","Long, curved fingers work like hooks. This means orangutans can hang from branches for a long time."],
+["b","Hand-like feet","Their feet can grip like hands, so they can hold onto branches with all four limbs while they reach for fruit."],
+["b","Cheek pads","Adult males grow large cheek pads and a throat pouch. These help to make their long calls louder, so other orangutans can hear them far away."],
+["h","Building nests","Every evening, orangutans build a new nest high in the trees. This keeps them safe and comfortable while they sleep."],
+["h","Using tools","Orangutans use sticks to get seeds out of prickly fruit and to get honey and insects from nests. They may also hold big leaves over their heads like umbrellas."],
+["h","Remembering fruit trees","Orangutans remember where fruit trees are and when the fruit will be ripe. This means they can find food in the huge forest."]],
+"gorilla":[
+["b","Strong arms","Gorillas have long, powerful arms. They use them to climb trees and walk on their knuckles."],
+["b","Big jaws and teeth","Strong jaw muscles and large, flat back teeth help gorillas chew tough stems and leaves."],
+["b","Big tummy","Gorillas have a large gut. This helps them digest huge amounts of plants."],
+["b","Large size","Adult males are very big and strong. This means few animals will attack a gorilla troop."],
+["h","Chest beating","When a silverback senses danger, he stands up, roars and beats his chest. This scares away predators and keeps the troop safe."],
+["h","Building nests","Every night, gorillas build a nest of leaves on the ground or in a tree. This gives them a comfortable, dry place to sleep."],
+["h","Learning in a troop","Young gorillas copy the adults to learn which plants are good to eat and how to build nests."],
+["h","Juicy food","Gorillas eat lots of juicy plants, so they hardly ever need to drink. This means they do not need to visit water holes, where predators might wait."]],
+"howler":[
+["b","Gripping tail","A howler monkey's tail can grip branches like an extra hand. The underside has bare skin, like a fingertip, for a better grip."],
+["b","Super-loud voice","A large, hollow bone in its throat works like a speaker. This makes its howls loud enough to be heard up to 5 km away."],
+["b","Leaf-digesting gut","A special gut helps howler monkeys break down tough leaves that many other monkeys cannot eat."],
+["b","Strong hands","Strong hands and feet help them hold on tightly in the high canopy."],
+["h","Howling at dawn and dusk","Troops howl in the morning and evening to tell other troops where they are. This means they do not need to fight over space and food."],
+["h","Resting","Howler monkeys rest for up to 15 hours a day. This saves energy, because leaves do not give them much."],
+["h","Choosing young leaves","They pick young, soft leaves, because these are easier to digest and have more goodness."]],
+"anaconda":[
+["b","Eyes and nostrils on top","These are on the top of its head, so an anaconda can see and breathe while its body stays hidden underwater."],
+["b","Camouflage","Olive-green skin with dark spots helps it blend in with muddy water and plants."],
+["b","Stretchy jaws","An anaconda's jaws are joined by stretchy parts. This means it can open its mouth very wide and swallow animals much bigger than its head."],
+["b","Strong muscles","Its whole body is made of powerful muscles, so it can squeeze large prey."],
+["b","Smelling tongue","An anaconda flicks its forked tongue in and out to collect smells. This helps it find prey and other anacondas."],
+["h","Ambush hunting","Anacondas wait very still in the water until an animal comes close. This saves energy."],
+["h","Squeezing prey","An anaconda wraps its body around its prey and squeezes tighter each time the animal breathes out."],
+["h","Long rests","After a big meal, an anaconda can go weeks without eating, so it does not need to hunt very often."]],
+"leafcutter-ant":[
+["b","Cutting jaws","Leafcutter ants have sharp jaws that vibrate very fast, like a tiny electric saw. This helps them cut through tough leaves."],
+["b","Super strength","A leafcutter ant can carry a leaf piece many times heavier than its own body."],
+["b","Different sizes","Ants of different sizes do different jobs. Big soldiers guard the nest, medium ants cut leaves and tiny ants look after the fungus gardens."],
+["b","Spiny body","Small spines on their bodies help to protect them from predators."],
+["h","Farming fungus","Leafcutter ants grow fungus on chewed-up leaves. This gives the colony a steady supply of food."],
+["h","Hitchhiking guards","Tiny ants ride on the leaf pieces to guard the carriers from flies that try to lay eggs on them."],
+["h","Scent trails","Ants leave scent trails that other ants follow. This helps the whole colony find the best leaves and the way home."],
+["h","Keeping clean","Some ants carry waste and bad mould away from the gardens. This keeps the fungus healthy."]],
+"morpho":[
+["b","Shiny blue wings","Tiny scales on the wings bounce light so they shine bright blue. The flash of blue may dazzle predators."],
+["b","Brown undersides","The undersides of the wings are brown, like dead leaves. When the butterfly closes its wings, it is camouflaged."],
+["b","Eyespots","Spots that look like eyes on the undersides may scare predators or trick them into attacking the wing instead of the body."],
+["b","Long tongue","A long tongue, called a proboscis, works like a straw. The butterfly uses it to drink juice from rotting fruit."],
+["b","Tasting feet","Butterflies taste with their feet. This helps them find food and the right plants to lay their eggs on."],
+["h","Flash flying","When a blue morpho flaps, it flashes blue, then brown, then blue again. This makes it seem to appear and disappear, which confuses predators."],
+["h","Smelly caterpillars","When frightened, blue morpho caterpillars give off a smell that predators do not like."],
+["h","Sun warming","Butterflies cannot fly when they are too cold, so they sit in patches of sunlight to warm up."]]
+};
+for(const a of A){if(ADAPT[a.id])a.ad=ADAPT[a.id].map(x=>[x[1],x[2],x[0]])}
+const SCENES={
+savanna:`<svg class="scene" viewBox="0 0 600 300" role="img" aria-label="A savanna at sunset with an acacia tree and long golden grass">
+<defs><linearGradient id="sk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7b24a"/><stop offset="1" stop-color="#fde3a7"/></linearGradient>
+<linearGradient id="gr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a441"/><stop offset="1" stop-color="#b9802a"/></linearGradient></defs>
+<rect width="600" height="300" fill="url(#sk1)"/><circle cx="430" cy="150" r="58" fill="#fff4d1" opacity=".9"/>
+<path d="M0 190 Q120 150 230 180 T470 170 T600 180 V300 H0z" fill="#c98f3a" opacity=".55"/>
+<path d="M0 210 Q150 190 300 205 T600 200 V300 H0z" fill="url(#gr1)"/>
+<g fill="#5b3a1a"><path d="M150 210 L158 120 L166 120 L172 210z"/><path d="M160 130 L120 108 M164 128 L205 104" stroke="#5b3a1a" stroke-width="7" stroke-linecap="round"/></g>
+<g fill="#4f6b2a"><ellipse cx="160" cy="104" rx="88" ry="20"/><ellipse cx="128" cy="96" rx="44" ry="14" fill="#5f7d33"/><ellipse cx="200" cy="96" rx="40" ry="13" fill="#5f7d33"/></g>
+<g fill="#3d2a17"><ellipse cx="455" cy="214" rx="30" ry="17"/><rect x="430" y="214" width="9" height="22" rx="3"/><rect x="468" y="214" width="9" height="22" rx="3"/><path d="M425 206 q-14 6 -12 30" stroke="#3d2a17" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="430" cy="203" r="14"/></g>
+<g fill="#3d2a17"><path d="M300 222 l6 -70 l7 0 l-2 70z"/><ellipse cx="318" cy="225" rx="22" ry="12"/><rect x="304" y="228" width="5" height="22"/><rect x="326" y="228" width="5" height="22"/><ellipse cx="309" cy="152" rx="10" ry="6"/></g>
+<g stroke="#8c5d1f" stroke-width="3" stroke-linecap="round">${Array.from({length:40},(_,i)=>{const x=i*15+5,h=14+(i*7)%16;return `<path d="M${x} 300 l${(i%3)-1*3} -${h+50}"/>`}).join('')}</g></svg>`,
+arctic:`<svg class="scene" viewBox="0 0 600 300" role="img" aria-label="The Arctic at night with green northern lights, icebergs and snow">
+<defs><linearGradient id="sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a47"/><stop offset="1" stop-color="#3b79a8"/></linearGradient></defs>
+<rect width="600" height="300" fill="url(#sk2)"/>
+<path d="M-10 90 Q100 30 210 80 T420 60 T610 70" stroke="#6ef2b4" stroke-width="22" fill="none" opacity=".55" stroke-linecap="round"/>
+<path d="M-10 120 Q130 70 260 110 T610 95" stroke="#9dfbd0" stroke-width="10" fill="none" opacity=".45" stroke-linecap="round"/>
+<g fill="#fff">${Array.from({length:26},(_,i)=>`<circle cx="${(i*97)%600}" cy="${(i*53)%120+8}" r="${i%3?1.4:2.2}"/>`).join('')}</g>
+<path d="M0 200 H600 V300 H0z" fill="#1d5a86"/>
+<path d="M60 205 L120 130 L150 160 L190 120 L240 205z" fill="#e8f6ff"/><path d="M190 120 L240 205 L200 205z" fill="#b9dcf2"/>
+<path d="M380 205 L430 155 L470 175 L520 205z" fill="#e8f6ff"/><path d="M430 155 L470 175 L520 205 L470 205z" fill="#b9dcf2"/>
+<path d="M0 248 Q150 230 300 246 T600 240 V300 H0z" fill="#f4fbff"/>
+<g fill="#fffaf0"><ellipse cx="300" cy="242" rx="34" ry="18"/><circle cx="270" cy="232" r="13"/><rect x="282" y="248" width="9" height="16" rx="4"/><rect x="310" y="248" width="9" height="16" rx="4"/><circle cx="262" cy="224" r="4"/></g>
+<circle cx="261" cy="232" r="2" fill="#1d2a33"/></svg>`,
+rainforest:`<svg class="scene" viewBox="0 0 600 300" role="img" aria-label="A green rainforest with tall trees, hanging vines and a river">
+<defs><linearGradient id="sk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8c9"/><stop offset="1" stop-color="#6fbf86"/></linearGradient></defs>
+<rect width="600" height="300" fill="url(#sk3)"/>
+<g fill="#2f7a46">${[40,140,260,380,500].map(x=>`<rect x="${x}" y="70" width="18" height="230" fill="#5a3b22"/><ellipse cx="${x+9}" cy="70" rx="70" ry="38"/>`).join('')}</g>
+<g fill="#1f6136">${[90,200,320,440,560].map(x=>`<ellipse cx="${x}" cy="40" rx="60" ry="30"/>`).join('')}</g>
+<g stroke="#2a5e2f" stroke-width="4" fill="none">${[70,180,300,420,540].map(x=>`<path d="M${x} 50 q12 60 -4 120"/>`).join('')}</g>
+<path d="M0 250 Q160 230 300 252 T600 245 V300 H0z" fill="#3a8fb0"/>
+<g fill="#145a2c">${Array.from({length:14},(_,i)=>`<ellipse cx="${i*46+10}" cy="236" rx="30" ry="14" transform="rotate(${i%2?-20:20} ${i*46+10} 236)"/>`).join('')}</g>
+<g><path d="M330 110 q30 -20 45 5 q-20 0 -30 20z" fill="#e63b2e"/><path d="M345 125 l-4 30 M352 125 l2 32" stroke="#2c6fd1" stroke-width="5" stroke-linecap="round"/><circle cx="364" cy="104" r="3" fill="#fff"/><path d="M372 104 l10 4 l-9 4z" fill="#f2d14b"/></g></svg>`};
+
+const BIOMES={
+savanna:{name:"Savanna",cls:"sav",line:"Hot grassland with a wet season and a dry season.",
+ intro:"A savanna is a huge, hot grassland with only a few trees dotted around. The biggest savannas are in Africa, but there are also savannas in Australia, South America and India. For part of the year, it rains a lot. This is called the wet season. For the rest of the year, there is hardly any rain at all, so the grass turns golden and dry. Animals that live here must cope with heat and with finding water.",
+ facts:[["Where","Africa, Australia, South America, India"],["Weather","Hot all year, about 20–30°C"],["Seasons","A wet season and a dry season"],["Plants","Long grass, acacia and baobab trees"]],
+ more:[["Wet season and dry season",["In the wet season, heavy rain falls and the grass grows green and tall. Many animals have their babies at this time, because there is plenty of food.","In the dry season, there is almost no rain for months. Water holes shrink, the grass turns brown and fires can sweep across the land. The fires burn old grass, and new green grass soon grows back."]],
+  ["Savanna plants",["Savanna grass grows fast in the wet season and can grow taller than an adult. Acacia trees have very long roots to reach water deep underground, and sharp thorns to stop animals eating all their leaves.","The baobab tree stores water in its huge trunk, so it can survive the long dry season."]],
+  ["The Great Migration",["Every year, about 1.5 million wildebeest, along with hundreds of thousands of zebras and gazelles, travel in a big loop through Tanzania and Kenya. They follow the rain to find fresh grass. Predators such as lions and crocodiles follow the herds."]],
+  ["A savanna food chain",["Grass → zebra → lion. The sun gives energy to the grass. Zebras eat the grass, and lions eat the zebras.","When animals die, vultures, hyenas and dung beetles help to recycle them, which puts goodness back into the soil so more grass can grow."]],
+  ["Threats and help",["Savannas are being turned into farms and towns, and some animals are poached for their horns, tusks or skins. Climate change can make dry seasons longer.","National parks, such as the Serengeti in Tanzania and Kruger in South Africa, protect large areas of savanna. Rangers guard animals from poachers."]]]},
+arctic:{name:"Arctic",cls:"arc",line:"Freezing land and sea around the North Pole.",
+ intro:"The Arctic is the area around the North Pole, at the very top of the Earth. Much of it is a frozen ocean covered in sea ice. Around the ocean is the tundra — flat land where the ground stays frozen under the surface all year. Winters are long, dark and freezing. In the middle of winter, the sun does not rise at all! In summer, the sun does not set, so it is light all day and all night. Animals here must keep warm and find food in the snow.",
+ facts:[["Where","Around the North Pole"],["Weather","Winter can be colder than −40°C"],["Seasons","Dark winters and bright summers"],["Plants","Moss, lichen and tiny shrubs"]],
+ more:[["Day and night",["At the North Pole, the sun stays below the horizon for about six months in winter, so it is dark all the time. In summer, the sun stays in the sky for about six months.","The summer is short, but plants grow quickly and millions of birds fly to the Arctic to nest and raise their chicks."]],
+  ["Arctic plants",["Arctic plants grow low to the ground, out of the freezing wind. Mosses, lichens, small flowers and tiny willow bushes grow in the short summer.","Their roots are shallow, because the ground underneath, called permafrost, stays frozen all year."]],
+  ["Arctic food chains",["In the sea: tiny drifting plants (plankton) → Arctic cod → ringed seal → polar bear.","On land: plants → lemming → Arctic fox or snowy owl. Lemmings are very important, because so many Arctic animals eat them."]],
+  ["People of the Arctic",["People have lived in the Arctic for thousands of years. The Inuit, the Sámi and other Arctic peoples know how to survive the cold by fishing, hunting and herding reindeer."]],
+  ["Threats and help",["The Arctic is warming about four times faster than the rest of the world. Sea ice is shrinking, which is a big problem for polar bears, seals and walruses. Ships, drilling for oil and pollution are other dangers.","Scientists study the Arctic closely, and many countries are working together to protect it."]]]},
+rainforest:{name:"Rainforest",cls:"rain",line:"Hot, wet forest that is packed with life.",
+ intro:"A tropical rainforest is a thick forest that is hot and wet all year. It rains almost every day! Rainforests grow near the equator, in South and Central America, Africa, Asia and Australia. The forest has layers, a bit like a building with floors. More than half of all the kinds of plants and animals in the world live in rainforests.",
+ facts:[["Where","Near the equator"],["Weather","Hot and damp, about 25–30°C"],["Rain","Almost every day"],["Biggest","The Amazon, in South America"]],
+ layers:[["Emergent layer","The tallest trees poke out above the rest, up to about 60 m high. It is sunny and windy. Eagles, bats and butterflies live here."],["Canopy","A thick roof of leaves and branches. Most rainforest animals live here, such as macaws, sloths, monkeys and tree frogs."],["Understorey","Dark and warm, with young trees, vines and plants with big leaves. Jaguars, snakes and frogs live here."],["Forest floor","Very dark, because only about 2% of the sunlight reaches the ground. Fallen leaves rot quickly. Ants, beetles, gorillas and tapirs live here."]],
+ more:[["Rainforest plants",["Rainforest plants compete for sunlight. Vines climb up tree trunks to reach the light. Plants in the dark understorey have huge leaves to catch as much light as possible.","Many leaves have pointed ‘drip tips’, so the rain runs off quickly."]],
+  ["A rainforest food chain",["Fruit → howler monkey → harpy eagle.","Plants → capybara → jaguar. Leafcutter ants, fungi and other decomposers break down dead leaves, which puts goodness back into the soil."]],
+  ["Why rainforests matter",["Rainforest trees take in carbon dioxide and store it, which helps to slow down climate change. Many medicines first came from rainforest plants. Rainforests also give us foods such as bananas, cocoa (for chocolate) and many nuts."]],
+  ["Threats and help",["Every year, large areas of rainforest are cut down for wood, cattle farms and crops such as palm oil and soya. When the forest disappears, animals lose their homes.","You can help by choosing paper and wood with the FSC label and products made with sustainable palm oil."]]]}};
+
+const GLOSS=[["Adaptation","A body part or behaviour that helps an animal survive in its habitat."],["Behaviour adaptation","Something an animal does that helps it survive, such as migrating or hunting in a pack."],["Body adaptation","A part of an animal's body that helps it survive, such as thick fur or sharp claws."],["Biome","A large area of the world with its own weather, plants and animals."],["Blubber","A thick layer of fat that keeps animals warm."],["Camouflage","Colours or patterns that help an animal blend in with its surroundings."],["Canopy","The leafy layer near the top of a rainforest."],["Carcass","The body of a dead animal."],["Carnivore","An animal that eats meat."],["Colony","A large group of animals of the same kind that live together, such as ants or seabirds."],["Constrictor","A snake that kills its prey by squeezing it."],["Echolocation","Finding things by making sounds and listening for the echoes."],["Endangered","At risk of dying out completely."],["Habitat","The place where an animal lives."],["Herbivore","An animal that eats only plants."],["Hibernate","To spend the winter in a deep sleep."],["Larva","The young stage of an insect, before it becomes an adult. More than one is larvae."],["Lichen","A tough, plant-like living thing that grows on rocks and ground."],["Life cycle","The stages an animal goes through from birth to adult."],["Mammal","A warm-blooded animal with hair or fur that feeds its babies milk."],["Metamorphosis","A big change in body shape, such as a caterpillar becoming a butterfly."],["Migration","A long journey that animals make to find food, water or a place to have babies."],["Nocturnal","Active at night and asleep in the day."],["Omnivore","An animal that eats both plants and meat."],["Permafrost","Ground that stays frozen all year."],["Poaching","Hunting animals illegally."],["Predator","An animal that hunts other animals for food."],["Prey","An animal that is hunted by another animal."],["Scavenger","An animal that eats dead animals it did not kill."],["Territory","An area that an animal or group guards as its own."],["Tundra","Flat, cold, treeless land where the ground stays frozen."]];
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CW=/\b(because|so that|so|this means|which means|as a result|therefore|this is why|that is why|when|if|which helps|this helps)\b/gi;
+const hlt=t=>esc(t).replace(CW,'<span class="cw">$1</span>');
+const stCls=s=>/Critically/.test(s)?'s-crit':/^Endangered/.test(s)?'s-end':/^At risk/.test(s)?'s-risk':/Close|Some/.test(s)?'s-near':'s-safe';
+let hl=true;try{hl=localStorage.getItem('ae-hl')!=='0'}catch(e){}
+
+let NB=[];
+const nb=()=>'';
+let NOTES=[];try{NOTES=JSON.parse(localStorage.getItem('ae-notes')||'[]')}catch(e){NOTES=[]}
+const saveNotes=()=>{try{localStorage.setItem('ae-notes',JSON.stringify(NOTES))}catch(e){};badge()};
+const hasNote=n=>NOTES.some(x=>x.t===n.t&&x.s===n.s);
+function badge(){}
+const toast=document.getElementById('toast');let tt;
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1800)}
+
+const card=a=>`<a class="card ${BIOMES[a.b].cls}" href="#${a.id}"><span class="pic" aria-hidden="true">${a.e}</span><h3>${a.n}</h3><p>${a.q}</p><span class="tag">${BIOMES[a.b].name} · ${a.t}</span></a>`;
+const TYPES=[...new Set(A.map(a=>a.t))].sort();
+
+function home(){
+ return `<section class="band"><div class="wrap">
+ <h1>Explore animals from three amazing biomes</h1>
+ <p class="lead">Choose a biome to find out where animals live, what they eat and how their bodies help them survive. There are ${A.length} animals to research. Every animal has a big question with an explanation to help you write your own.</p>
+ <div class="doors">${Object.entries(BIOMES).map(([k,b])=>`<a class="door ${b.cls}" href="#${k}">${SCENES[k]}<h2>${b.name}</h2><p>${b.line} ${A.filter(a=>a.b===k).length} animals.</p></a>`).join('')}</div>
+ <h2 style="margin-top:36px">All the animals</h2>
+ <div class="filters">
+  <div class="search" style="margin:0;flex:1 1 280px"><label for="q">Search:</label><input id="q" type="search" placeholder="Try ‘camouflage’ or ‘migration’" autocomplete="off"></div>
+  <label>Biome <select id="fb"><option value="">All biomes</option>${Object.entries(BIOMES).map(([k,b])=>`<option value="${k}">${b.name}</option>`).join('')}</select></label>
+  <label>Food type <select id="ft"><option value="">All food types</option>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+ </div>
+ <div id="results" class="grid" aria-live="polite">${A.map(card).join('')}</div>
+ </div></section>`;
+}
+function biome(k){
+ const b=BIOMES[k],src=`The ${b.name}`;
+ return `<section class="band ${b.cls}"><div class="wrap">
+ <div class="hero"><div><h1>The ${b.name}</h1><p>${b.intro}</p>${nb(src,'About the '+bl(b),b.intro)}</div>${SCENES[k]}</div>
+ <div class="facts">${b.facts.map(f=>`<div class="fact"><b>${f[0]}</b>${f[1]}</div>`).join('')}</div>
+ <h2 style="margin-top:36px">Animals of the ${bl(b)}</h2>
+ <div class="grid">${A.filter(a=>a.b===k).map(card).join('')}</div>
+ <h2 style="margin-top:40px">Find out more about the ${bl(b)}</h2>
+ <div class="more">
+ <div class="sec" style="grid-column:1/-1"><h3>Why is the ${bl(b)} a hard place to live?</h3><ul>${CHAL[k].map(c=>`<li>${c}</li>`).join('')}</ul><p class="hint" style="margin-top:8px">Every animal here has adaptations that help it cope with these problems.</p></div>
+ ${b.layers?`<div class="sec" style="grid-column:1/-1"><h3>The four layers of the rainforest</h3><div class="layers">${b.layers.map(l=>`<div><b>${l[0]}</b> — ${l[1]}</div>`).join('')}</div>${nb(src,'Rainforest layers',b.layers.map(l=>l[0]+': '+l[1]).join(' '))}</div>`:''}
+ ${b.more.map(m=>`<div class="sec"><h3>${m[0]}</h3>${m[1].map(p=>`<p>${p}</p>`).join('')}${nb(src,m[0],m[1].join(' '))}</div>`).join('')}
+ </div>
+ </div></section>`;
+}
+const SECS=[["look","What does it look like?"],["home","Where does it live?"],["eat","What does it eat?"],["fam","Family and babies"],["danger","Dangers and threats"]];
+function animal(a){
+ const b=BIOMES[a.b],list=A.filter(x=>x.b===a.b),i=list.indexOf(a),prev=list[(i-1+list.length)%list.length],next=list[(i+1)%list.length];
+ return `<section class="band ${b.cls}"><div class="wrap">
+ <a class="back" href="#${a.b}">← Back to the ${bl(b)}</a>
+ <div class="ahead"><span class="pic" aria-hidden="true">${a.e}</span><div><span class="tag">${b.name} · ${a.t}</span><h1 style="margin-top:8px">${a.n}</h1></div></div>
+ <div class="jump" aria-label="Jump to a section">${[["s-q","Big question"],...SECS.map(s=>["s-"+s[0],s[1].replace('What does it ','').replace('Where does it live?','Home').replace('look like?','Looks').replace('eat?','Food')]),["s-ad","Adaptations"],["s-facts","Amazing facts"],["s-qs","Research questions"]].map(j=>`<button type="button" data-jump="${j[0]}">${j[1]}</button>`).join('')}</div>
+ <div class="cols">
+  <div id="ex" class="${hl?'hl':''}">
+   <div class="panel big-q" id="s-q"><h2>${a.q}</h2>
+    <div class="tools"><button class="btn" id="hlb" aria-pressed="${hl}">Show explaining words</button><button class="btn" id="say" hidden>Read it to me</button></div>
+    <div class="explain">${a.x.map(p=>`<p>${hlt(p)}</p>`).join('')}</div>
+    <p class="hint">Highlighted words like <b>because</b>, <b>so</b> and <b>as a result</b> show cause and effect. Use them in your own explanation!</p>
+    ${nb(a.n,a.q,a.x.join(' '))}
+   </div>
+   <p class="tip"><b>Research tip:</b> You will not need every fact on this page! Read each section, then write in your book only the facts that help you answer <i>your</i> question.</p>
+   <div class="more" style="grid-template-columns:minmax(0,1fr)">
+   ${SECS.map(s=>`<div class="sec" id="s-${s[0]}"><h3>${s[1]}</h3><p>${hlt(a[s[0]])}</p>${nb(a.n,s[1],a[s[0]])}</div>`).join('')}
+   </div>
+   <h2 style="margin-top:28px" id="s-ad">${atitle(a)}</h2>
+   <p>An <b>adaptation</b> is something that helps an animal survive in its habitat. The ${aname(a)} has ${a.ad.length} adaptations to find out about. Choose <b>three</b> to write about.</p>
+   <div class="sec"><h3>Why is the ${bl(b)} a hard place to live?</h3><ul>${CHAL[a.b].map(c=>`<li>${c}</li>`).join('')}</ul><p class="hint" style="margin-top:8px">As you read each adaptation, think: which of these problems does it help with?</p></div>
+   ${[["b","Body adaptations","Parts of its body that help it survive."],["h","Behaviour adaptations","Things it does that help it survive."]].map(g=>{const L=a.ad.filter(d=>d[2]===g[0]);return L.length?`<h3 class="adg">${g[1]} <span>${g[2]}</span></h3><div class="adapt">${L.map(d=>`<div><h3>${d[0]}</h3><p>${hlt(d[1])}</p>${nb(a.n,(g[0]==='b'?'Body':'Behaviour')+' adaptation: '+d[0],d[1])}</div>`).join('')}</div>`:''}).join('')}
+   <div class="wow" id="s-facts"><h3>Amazing facts</h3><ul style="margin:0;padding-left:20px">${a.facts.map(f=>`<li style="margin-bottom:6px">${esc(f)}</li>`).join('')}</ul></div>
+   <div style="margin-top:6px">${nb(a.n,'Amazing facts',a.facts.join(' '))}</div>
+   <div class="sec" id="s-qs" style="margin-top:20px"><h3>Research questions</h3><p>Can you use the information on this page to answer these questions? Try to explain using <b>because</b> and <b>so</b>.</p><ul>${a.qs.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>
+  </div>
+  <aside>
+   <div class="panel"><h2>Quick facts</h2><dl class="qf">
+    <div><dt>Lives</dt><dd>${a.where}</dd></div><div><dt>Eats</dt><dd>${a.food}</dd></div>
+    <div><dt>Size</dt><dd>${a.size}</dd></div><div><dt>Lives for</dt><dd>${a.life}</dd></div><div><dt>Food type</dt><dd>${a.t}</dd></div>
+    <div><dt>Status</dt><dd><span class="stat ${stCls(a.st)}">${a.st}</span></dd></div></dl>
+    ${nb(a.n,'Quick facts',`Lives: ${a.where}. Eats: ${a.food}. Size: ${a.size}. Lives for: ${a.life}. Status: ${a.st}.`)}</div>
+   <a class="btn primary" style="display:inline-flex;align-items:center;margin-top:18px;text-decoration:none" href="#writing" data-plan="${a.id}">Plan my explanation</a>
+   <p class="hint" style="margin-top:12px"><b>Status</b> tells you how safe this animal is in the wild, from ‘Safe for now’ to ‘Critically endangered’.</p>
+  </aside>
+ </div>
+ <div class="pn"><a href="#${prev.id}">← ${prev.n}</a><a href="#${next.id}">${next.n} →</a></div>
+ </div></section>`;
+}
+const CHAL={
+savanna:["It is hot all year, and the sun is very strong.","In the dry season, there is very little water.","Grass dries up, so food can be hard to find.","The land is open, with few places to hide from predators.","Prey animals can run fast, so predators must be fast or clever too."],
+arctic:["It is freezing cold — winter can be colder than −40°C.","The ground is covered in snow and ice for much of the year.","Winters are long and dark, and food is hard to find.","Strong, icy winds blow across the open land.","Much of the sea is covered in ice."],
+rainforest:["The forest is thick with trees, vines and plants, so it is hard to move around.","Lots of animals compete for the same food.","It is dark on the forest floor, because the trees block the sunlight.","There are many predators hiding among the leaves.","It is hot and it rains almost every day."]};
+const bl=b=>b.name==="Arctic"?"Arctic":b.name.toLowerCase();
+const aname=a=>/^(African|Arctic)\b/.test(a.n)?a.n:a.n[0].toLowerCase()+a.n.slice(1);
+const atitle=a=>`How is the ${aname(a)} adapted to survive in the ${bl(BIOMES[a.b])}?`;
+const FIELDS=[["title","Title — your question","Example: How is the Arctic fox adapted to survive in the Arctic?"],["intro","Introduction — your animal and its biome","Say where your animal lives and why that biome is a hard place to live."],["p1","Adaptation 1","Name the adaptation. What does it do? How does it help the animal survive in its biome?"],["p2","Adaptation 2","Name the adaptation. What does it do? How does it help the animal survive in its biome?"],["p3","Adaptation 3","Name the adaptation. What does it do? How does it help the animal survive in its biome?"],["end","Conclusion","Sum up how your animal is suited to its biome."]];
+const STARTERS=[
+["Introduction",["Have you ever wondered how the ___ survives in the ___?","The ___ lives in the ___, where …","The ___ is a hard place to live because …","To survive there, the ___ has some amazing adaptations."]],
+["Adaptation paragraphs",["One adaptation the ___ has is …","Another adaptation is …","A third adaptation is …","The ___ also has …, which helps it to …","This helps the ___ to … because …","This is important in the ___ because …","This means that …","As a result, …","Without its …, the ___ would …"]],
+["Behaviour adaptations",["The ___ also survives by …","When …, the ___ …, so …","To stay safe from predators, the ___ …"]],
+["Conclusion",["In conclusion, the ___ is well adapted to survive in the ___ because …","Thanks to its …, … and …, the ___ can …","Without these adaptations, the ___ would find it hard to …"]]];
+function writing(){
+ return `<section class="band"><div class="wrap">
+ <h1>Writing helper</h1>
+ <p class="lead">Your explanation will answer the question: <b>How is my animal adapted to survive in its biome?</b> Use the research notes in your book to plan your writing. Choose <b>three adaptations</b> from your animal's page and explain how each one helps.</p>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
+  <div>
+   <div class="panel"><h2>A good explanation has…</h2>
+   <ul class="check">
+    <li>a title that is a <b>How</b> question, such as <i>How is the sloth adapted to survive in the rainforest?</i></li>
+    <li>an <b>introduction</b> that says where the animal lives and why the biome is a hard place to live</li>
+    <li><b>one paragraph for each adaptation</b> (three paragraphs)</li>
+    <li>for each adaptation: <b>what</b> it is, <b>how</b> it works and <b>why</b> it helps in that biome</li>
+    <li><b>cause and effect</b> words, like <i>because</i>, <i>so</i> and <i>as a result</i></li>
+    <li><b>technical words</b>, like <i>adaptation</i>, <i>camouflage</i>, <i>predator</i> or <i>blubber</i></li>
+    <li>the <b>present tense</b> (sloths <i>move</i>, not sloths <i>moved</i>)</li>
+    <li>a <b>conclusion</b> that sums up</li>
+    <li>a labelled <b>diagram</b> of your animal showing its adaptations (optional)</li>
+   </ul></div>
+   <div class="panel" style="margin-top:16px"><h2>Sentence starters</h2>
+    <p class="hint" style="margin-top:0">Fill the gaps with your animal's name and its biome.</p>
+    ${STARTERS.map(g=>`<h3 style="margin-top:14px">${g[0]}</h3><ul class="check">${g[1].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}
+   </div>
+   <div class="panel" style="margin-top:16px"><h2>Example paragraph</h2>
+    <p><span class="cw-ex">One adaptation the Arctic fox has is its small ears.</span> Small ears lose less heat than big ears do. This is important in the Arctic <b>because</b> winter can be colder than −40°C. <b>As a result</b>, the fox stays warm, even in the coldest weather.</p>
+    <p class="hint">See how it says <b>what</b> the adaptation is, <b>how</b> it works and <b>why</b> it helps in the Arctic.</p>
+   </div>
+   <div class="panel" style="margin-top:16px"><h2>Cause and effect words</h2>
+    <div class="chips">${["because","so","so that","this means","as a result","therefore","which means","this helps","this is why","without"].map(w=>`<span class="chip">${w}</span>`).join('')}</div>
+    <h2>Linking words</h2>
+    <div class="chips">${["one adaptation","another","a third","also","in addition","finally","in conclusion"].map(w=>`<span class="chip" style="background:var(--arc-l)">${w}</span>`).join('')}</div>
+   </div>
+  </div>
+  <form class="panel plan" id="plan"><h2>My explanation plan</h2>
+   <label for="pa">Which animal are you writing about?</label>
+   <select id="pa"><option value="">Choose an animal…</option>${Object.entries(BIOMES).map(([k,b])=>`<optgroup label="${b.name}">${A.filter(a=>a.b===k).map(a=>`<option value="${a.id}">${a.n}</option>`).join('')}</optgroup>`).join('')}</select>
+   <div id="pl"></div>
+   ${FIELDS.map(f=>`<label for="f-${f[0]}">${f[1]}</label><textarea id="f-${f[0]}" placeholder="${f[2]}"></textarea>`).join('')}
+   <div class="tools" style="margin-top:18px"><button class="btn primary" type="button" id="cp">Copy my plan</button><button class="btn" type="button" id="clr">Start again</button></div>
+   <p class="status" id="st" role="status"></p>
+   <p class="hint">Your plan is saved on this computer while you work.</p>
+  </form>
+ </div></div></section>`;
+}
+function words(){
+ return `<section class="band"><div class="wrap"><h1>Word bank</h1>
+ <p class="lead">Scientists use special words to explain things clearly. Try to use some of these in your explanation.</p>
+ <div class="gl">${GLOSS.map(g=>`<div><h3>${g[0]}</h3><p>${g[1]}</p></div>`).join('')}</div></div></section>`;
+}
+
+function loadPlan(){try{return JSON.parse(localStorage.getItem('ae-plan')||'{}')}catch(e){return {}}}
+function savePlan(o){try{localStorage.setItem('ae-plan',JSON.stringify(o))}catch(e){}}
+let pending=null;
+
+function markAdded(){app.querySelectorAll('[data-n]').forEach(b=>{if(hasNote(NB[b.dataset.n])){b.classList.add('done');b.textContent='✓ In my notes'}})}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('[data-n]');
+ if(b){const n=NB[b.dataset.n];if(!hasNote(n)){NOTES.push(n);saveNotes();say('Added to your notes')}else say('Already in your notes');markAdded();return}
+ const j=e.target.closest('[data-jump]');
+ if(j){const el=document.getElementById(j.dataset.jump);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+});
+
+function bindAnimal(a){
+ const ex=document.getElementById('ex'),hb=document.getElementById('hlb'),sb=document.getElementById('say');
+ hb.onclick=()=>{hl=!hl;ex.classList.toggle('hl',hl);hb.setAttribute('aria-pressed',hl);try{localStorage.setItem('ae-hl',hl?'1':'0')}catch(e){}};
+ if('speechSynthesis' in window){sb.hidden=false;let on=false;
+  sb.onclick=()=>{try{speechSynthesis.cancel();if(on){on=false;sb.textContent='Read it to me';return}
+   const u=new SpeechSynthesisUtterance(a.q+' '+a.x.join(' '));u.lang='en-GB';u.rate=.9;
+   u.onend=()=>{on=false;sb.textContent='Read it to me'};speechSynthesis.speak(u);on=true;sb.textContent='Stop reading'}catch(e){sb.hidden=true}}}
+ document.querySelector('[data-plan]').onclick=()=>{pending=a.id};
+}
+function bindHome(){
+ const q=document.getElementById('q'),fb=document.getElementById('fb'),ft=document.getElementById('ft'),r=document.getElementById('results');
+ const run=()=>{const s=q.value.trim().toLowerCase();
+  const m=A.filter(a=>(!fb.value||a.b===fb.value)&&(!ft.value||a.t===ft.value)&&(!s||[a.n,a.b,a.t,a.q,a.where,a.food,a.look,a.home,a.eat,a.fam,a.danger,...a.x,...a.ad.flat(),...a.facts].join(' ').toLowerCase().includes(s)));
+  r.innerHTML=m.length?m.map(card).join(''):`<p class="empty">No animals found. Try another word or change the filters.</p>`};
+ q.oninput=run;fb.onchange=run;ft.onchange=run;
+}
+function bindWriting(){
+ const d=loadPlan(),sel=document.getElementById('pa'),pl=document.getElementById('pl'),st=document.getElementById('st');
+ if(pending){d.animal=pending;pending=null}
+ sel.value=d.animal||'';
+ FIELDS.forEach(f=>{document.getElementById('f-'+f[0]).value=d[f[0]]||''});
+ const showLink=()=>{const a=A.find(x=>x.id===sel.value);pl.innerHTML=a?`<div class="tip" style="margin-top:12px"><p style="margin:0 0 6px">Research page: <a href="#${a.id}">${a.n}</a> · Biome: <a href="#${a.b}">${BIOMES[a.b].name}</a></p><p style="margin:0 0 6px"><b>Why the ${bl(BIOMES[a.b])} is hard to live in:</b> ${CHAL[a.b].join(' ')}</p><p style="margin:0"><b>Adaptations you could choose:</b> ${a.ad.map(d=>d[0]).join(', ')}.</p></div>`:''};
+ const tf=document.getElementById('f-title');
+ const all=()=>{const o={animal:sel.value};FIELDS.forEach(f=>o[f[0]]=document.getElementById('f-'+f[0]).value);return o};
+ sel.onchange=()=>{const a=A.find(x=>x.id===sel.value);if(a&&!tf.value.trim())tf.value=atitle(a);showLink();savePlan(all())};
+ if(sel.value&&!tf.value.trim()){const a=A.find(x=>x.id===sel.value);if(a)tf.value=atitle(a)}
+ showLink();savePlan(all());
+ const form=document.getElementById('plan');
+ form.addEventListener('input',()=>{savePlan(all());st.textContent=''});
+ form.addEventListener('submit',e=>e.preventDefault());
+ const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);say(ok)}catch(e){say('Copying did not work here. Select the text and copy it yourself.')}};
+ document.getElementById('cp').onclick=()=>{const o=all(),a=A.find(x=>x.id===o.animal);
+  copy([a?'Animal: '+a.n:'',...FIELDS.map(f=>f[1].split(' —')[0]+':\n'+(o[f[0]]||''))].filter(Boolean).join('\n\n'),'Plan copied!')};
+ const twoTap=(id,label,fn)=>{let sure=false;const b=document.getElementById(id);b.onclick=()=>{if(!sure){sure=true;b.textContent='Tap again to be sure';setTimeout(()=>{sure=false;b.textContent=label},4000);return}sure=false;b.textContent=label;fn()}};
+ twoTap('clr','Start again',()=>{sel.value='';FIELDS.forEach(f=>document.getElementById('f-'+f[0]).value='');showLink();savePlan(all());st.textContent='Your plan is cleared.'});
+}
+
+function route(){
+ try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ NB=[];
+ const h=(location.hash||'#home').slice(1);const a=A.find(x=>x.id===h);let cur='home';
+ if(a){app.innerHTML=animal(a);bindAnimal(a);cur=a.b;document.title=a.n+' – Animal Explorers'}
+ else if(BIOMES[h]){app.innerHTML=biome(h);cur=h;document.title=BIOMES[h].name+' – Animal Explorers'}
+ else if(h==='writing'){app.innerHTML=writing();bindWriting();cur=h;document.title='Writing helper – Animal Explorers'}
+ else if(h==='word-bank'){app.innerHTML=words();cur=h;document.title='Word bank – Animal Explorers'}
+ else{app.innerHTML=home();bindHome();document.title='Animal Explorers'}
+ markAdded();
+ document.querySelectorAll('nav a').forEach(l=>{if(l.getAttribute('href')==='#'+cur)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+badge();
+route();
+
+}
+</script>
+</body>
+</html>
